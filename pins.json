@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "map": "Lands Between.jpg",
+  "pins": [
+    {
+      "id": "pin_7b2f4ba9fc9608_19bab7a6de2",
+      "x": 0.278519,
+      "y": 0.442777,
+      "title": "Leyndell, la Capital Real",
+      "desc": "Leyndell es la Capital Real del Orden Dorado, y el centro comercial y politico de las Tierras Intermedias. Aqui viven todo tipo de ciudadanos, de cada raza, oficio y lenguaje."
+    },
+    {
+      "id": "pin_00035323758038_19bab7d316b",
+      "x": 0.241796,
+      "y": 0.494413,
+      "title": "Magne",
+      "desc": "Uno de los dos pueblos gemelos a las afueras de Leyndell. Hogar del legendario mago Magnus, con una estatua en su honor. Principalmente agricola, pero tambien participan de varios rituales y servicios magicos."
+    },
+    {
+      "id": "pin_d8484346c8ccb_19bab7e57b3",
+      "x": 0.294319,
+      "y": 0.489575,
+      "title": "Magnis",
+      "desc": "El segundo de los pueblos gemelos a las afueras de Leyndell. Quedo destrozada como daño colateral en una de los conflictos de la Guerra de los Dragones."
+    },
+    {
+      "id": "pin_36d10fdd34e75_19bab7f21dd",
+      "x": 0.38304,
+      "y": 0.5142,
+      "title": "Extraño Crater",
+      "desc": "Hace 57 lunas, un extraño crater aparecio siguiendo una gran explosion. Nadie osa acercarse a el, pero los pueblerinos de Magne mencionan el escuchar ruidos tetricos de noche."
+    },
+    {
+      "id": "pin_5c2b3965640578_19bab811964",
+      "x": 0.494226,
+      "y": 0.446229,
+      "title": "Calars",
+      "desc": "Hogar de las casas Calderic y Greifenwald. Gobernada por una corte de aristocratas que deciden sobre el rumbo del comercio de las casas y como llevar a cabo las relaciones politicas de la raza enana."
+    },
+    {
+      "id": "pin_d4b3217c924558_19bab821b74",
+      "x": 0.028826,
+      "y": 0.322482,
+      "title": "Extraña Torre",
+      "desc": "Muy lejos de la Capital, adentrandose en las montañas que rodean los muros que protegen a los ciudadanos, se logra ver una torre que se levanta sobre los altos picos montañosos. Nunca nadie ha ido y vuelto para describirlo a detalle, pero se rumorea que es el hogar de retiro del mago mas poderoso de las Tierras Intermedias, Karsus."
+    }
+  ]
+}

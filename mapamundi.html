@@ -1,0 +1,874 @@
+<!-- mapamundi.html (FULL REPLACE - OPCIÓN B: EXPORT/IMPORT pins.json + admin pass 2161) -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapamundi</title>
+
+  <style>
+    :root{
+      --bg:#0e0e11; --panel:#16161d; --accent:#c9a24d;
+      --text:#e6e6eb; --muted:#9a9aa5; --border:#2a2a36;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --danger:#e15b64;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",system-ui,sans-serif;}
+    body{background:radial-gradient(circle at top,#1b1b23,var(--bg));color:var(--text);min-height:100vh;overflow:hidden;}
+    a{color:inherit}
+
+    header{
+      padding:18px 40px;border-bottom:1px solid #24242d;
+      display:flex;justify-content:space-between;align-items:center;
+      position:sticky;top:0;background:rgba(14,14,17,.85);
+      backdrop-filter:blur(8px);z-index:50;
+    }
+    header h1{font-size:1.2rem;letter-spacing:.4px;}
+    nav{display:flex;gap:22px;align-items:center;}
+    .nav-item{position:relative;}
+    .nav-item>a{
+      color:var(--text);text-decoration:none;font-weight:600;font-size:.95rem;
+      padding:10px 8px;display:inline-block;
+    }
+    .nav-item>a:hover{color:var(--accent);}
+    .dropdown{
+      position:absolute;top:120%;left:0;background:var(--panel);
+      border:1px solid var(--border);border-radius:10px;min-width:230px;
+      opacity:0;pointer-events:none;transform:translateY(-6px);
+      transition:.18s ease;overflow:hidden;box-shadow:var(--shadow);z-index:10;
+    }
+    .dropdown a{
+      display:block;padding:12px 14px;text-decoration:none;color:var(--text);font-size:.93rem;
+      border-bottom:1px solid rgba(42,42,54,.5);
+    }
+    .dropdown a:last-child{border-bottom:none;}
+    .dropdown a:hover{background:#20202a;color:var(--accent);}
+    .nav-item:hover .dropdown{opacity:1;pointer-events:auto;transform:none;}
+
+    .wrap{
+      height: calc(100vh - 64px);
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap: 14px;
+      padding: 14px;
+    }
+
+    .side{
+      border:1px solid var(--border);
+      background:rgba(22,22,29,.6);
+      border-radius:16px;
+      padding:16px;
+      overflow:auto;
+    }
+    .side h2{color:var(--accent);font-size:1.1rem;margin-bottom:8px;}
+    .side p{color:var(--muted);line-height:1.6;margin-bottom:12px;}
+    .pill{
+      display:inline-block;border:1px solid rgba(42,42,54,.9);
+      background:rgba(14,14,17,.55);color:var(--muted);
+      font-size:.82rem;padding:6px 10px;border-radius:999px;margin:0 8px 8px 0;
+    }
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;
+      text-decoration:none;color:var(--text);
+      border:1px solid rgba(42,42,54,.9);
+      background:rgba(14,14,17,.55);
+      padding:9px 10px;border-radius:12px;
+      font-size:.9rem;font-weight:600;
+      cursor:pointer;user-select:none;gap:8px;
+    }
+    .btn:hover{border-color:rgba(201,162,77,.55);color:var(--accent);}
+    .btn.danger:hover{border-color:rgba(225,91,100,.7);color:var(--danger);}
+    .btn[disabled]{opacity:.45;cursor:not-allowed;}
+    .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;}
+    .subhead{margin-top:10px;color:var(--accent);font-weight:700;font-size:.92rem;}
+    .fine{font-size:.85rem;color:var(--muted);line-height:1.55;}
+
+    .list{margin-top:12px;border-top:1px solid rgba(42,42,54,.6);padding-top:12px;}
+    .item{
+      padding:10px;border:1px solid rgba(42,42,54,.6);
+      background:rgba(14,14,17,.35);border-radius:12px;
+      margin-bottom:10px;cursor:pointer;
+    }
+    .item:hover{border-color:rgba(201,162,77,.55);}
+    .item h3{font-size:.98rem;margin-bottom:4px;}
+    .item p{font-size:.9rem;color:var(--muted);line-height:1.55;}
+
+    .viewport{
+      position:relative;border:1px solid var(--border);
+      background:rgba(22,22,29,.25);
+      border-radius:16px;overflow:hidden;
+      box-shadow:var(--shadow);
+      touch-action:none;
+    }
+
+    .stage{
+      position:absolute;left:50%;top:50%;
+      transform: translate(-50%, -50%) translate3d(0,0,0) scale(1);
+      transform-origin:center center;
+      will-change:transform;user-select:none;
+    }
+
+    .mapimg{
+      display:block;max-width:none;
+      user-select:none;-webkit-user-drag:none;
+      pointer-events:none;
+    }
+
+    .pinlayer{
+      position:absolute;left:50%;top:50%;
+      transform:translate(-50%, -50%);
+      pointer-events:auto;z-index:5;
+    }
+
+    .pin{
+      position:absolute;
+      transform: translate(-50%, -100%);
+      pointer-events:auto;cursor:pointer;user-select:none;
+      padding:10px 10px 18px 10px;
+    }
+    .pin .dot{
+      width:16px;height:16px;border-radius:999px;background:var(--accent);
+      box-shadow:0 6px 16px rgba(0,0,0,.45);
+      border:2px solid rgba(0,0,0,.35);
+    }
+    .pin .stem{
+      width:4px;height:10px;margin:-2px auto 0 auto;
+      background:rgba(201,162,77,.9);border-radius:3px;
+      box-shadow:0 6px 16px rgba(0,0,0,.25);
+    }
+
+    .modal-backdrop{
+      position:fixed;inset:0;background:rgba(0,0,0,.55);
+      display:none;align-items:center;justify-content:center;
+      z-index:200;padding:18px;
+    }
+    .modal{
+      width:min(760px, 100%);
+      border:1px solid var(--border);
+      background:rgba(22,22,29,.95);
+      border-radius:16px;
+      box-shadow:var(--shadow);
+      padding:16px;
+    }
+    .modal h3{color:var(--accent);margin-bottom:8px;}
+    .modal p{color:var(--muted);line-height:1.65;white-space:pre-wrap;}
+    .modal .mrow{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:14px;}
+    .modal .mrow .right{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
+
+    @media (max-width: 980px){
+      body{overflow:auto;}
+      .wrap{height:auto;grid-template-columns:1fr;}
+      .viewport{height:72vh;min-height:420px;}
+    }
+
+    /* --- Global Search (Header) --- */
+header{gap:18px;}
+.brand{display:flex;align-items:center;gap:14px;min-width:240px;}
+.searchbar{
+  display:flex;align-items:center;gap:10px;
+  border:1px solid rgba(42,42,54,.9);
+  background:rgba(14,14,17,.45);
+  border-radius:14px;padding:8px 10px;
+  min-width:320px;max-width:520px;flex:1;
+}
+.searchbar input{
+  width:100%;border:none;outline:none;background:transparent;color:var(--text);
+  font-size:.95rem;
+}
+.searchbar input::placeholder{color:rgba(154,154,165,.85);}
+.searchbar .k{
+  color:rgba(154,154,165,.85);
+  font-size:.82rem;border:1px solid rgba(42,42,54,.8);
+  padding:4px 8px;border-radius:999px;white-space:nowrap;
+}
+@media (max-width:900px){
+  .brand{min-width:auto;}
+  .searchbar{min-width:0;max-width:none;}
+}
+
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Crónicas del Mundo</h1>
+
+    <form class="searchbar" action="search.html" method="GET" role="search" title="Buscar en todo el sitio">
+      <input name="q" type="search" placeholder='Buscar… (ej: Stormveil, "Guerra de los Dragones")' autocomplete="off" />
+      <span class="k">Enter</span>
+    </form>
+  </div>
+
+  <nav>
+    <div class="nav-item"><a href="index.html">Inicio</a></div>
+
+    <div class="nav-item">
+      <a href="organizaciones.html">Organizaciones</a>
+      <div class="dropdown">
+        <a href="organizaciones.html#ordenes-militares">Órdenes Militares</a>
+        <a href="organizaciones.html#casas-nobles">Casas Nobles</a>
+        <a href="organizaciones.html#gremios">Gremios</a>
+        <a href="organizaciones.html#cultos">Otros</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="naciones.html">Naciones</a>
+      <div class="dropdown">
+        <a href="naciones.html#reinos-humanos">Reinos Mortales</a>
+        <a href="naciones.html#dominios-elficos">Puntos de Interes</a>
+        <a href="naciones.html#territorios-salvajes">Regiones</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="historia.html">Historia</a>
+      <div class="dropdown">
+        <a href="historia.html#eras">Eras</a>
+        <a href="historia.html#guerras">Guerras Importantes</a>
+        <a href="historia.html#reciente">Eventos Recientes</a>
+        <a href="historia.html#personas">Seres Relevantes</a>
+        <a href="historia.html#tradiciones">Tradiciones</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="cosmologia.html">Cosmología</a>
+      <div class="dropdown">
+        <a href="cosmologia.html#dioses">Elegidos</a>
+        <a href="cosmologia.html#magia">Magia</a>
+      </div>
+    </div>
+
+    <div class="nav-item"><a href="mapamundi.html">Mapamundi</a></div>
+  </nav>
+</header>
+
+
+<div class="wrap">
+  <aside class="side">
+    <h2>Mapamundi</h2>
+    <p>
+      Arrastrá para mover el mapa. Rueda del mouse para zoom.
+      <br /><br />
+      <span class="pill" id="rolePill">Modo usuario</span>
+      <span class="pill">Pins: <span id="pinCount">0</span></span>
+      <span class="pill">Fuente: <span id="sourcePill">Cargando…</span></span>
+    </p>
+
+    <div class="btnrow">
+      <button class="btn" id="btnReset" type="button">Recentrar</button>
+      <button class="btn" id="btnZoomIn" type="button">Zoom +</button>
+      <button class="btn" id="btnZoomOut" type="button">Zoom -</button>
+      <button class="btn" id="btnAdmin" type="button">Activar admin</button>
+    </div>
+
+    <div class="subhead">Pines</div>
+    <p class="fine">
+      Los visitantes solo ven los pines publicados. Exportar / importar está bloqueado salvo modo admin.
+    </p>
+
+    <div class="btnrow">
+      <button class="btn" id="btnExport" type="button" disabled title="Solo admin">Exportar pins.json</button>
+      <button class="btn" id="btnImport" type="button" disabled title="Solo admin">Importar pins.json</button>
+      <button class="btn danger" id="btnClearLocal" type="button" disabled title="Solo admin">Borrar pines locales</button>
+      <input id="fileInput" type="file" accept="application/json" style="display:none" />
+    </div>
+
+    <p id="adminHelp" class="fine" style="display:none;">
+      <span class="pill">Admin</span>
+      Shift + Click en el mapa: agregar pin<br/>
+      Shift + Click en un pin: editar<br/>
+      Click derecho en un pin: borrar<br/>
+      Exportar/Importar disponible solo en admin
+    </p>
+
+    <div class="list" id="pinList"></div>
+  </aside>
+
+  <section class="viewport" id="viewport" aria-label="Mapa interactivo">
+    <div class="stage" id="stage">
+      <img class="mapimg" id="mapImg" src="Lands Between.jpg" alt="Mapa del mundo" draggable="false" />
+      <div class="pinlayer" id="pinLayer"></div>
+    </div>
+  </section>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="modalTitle">Título</h3>
+    <p id="modalDesc">Descripción</p>
+
+    <div class="mrow">
+      <div class="left" style="color:var(--muted);font-size:.9rem;" id="modalHint"></div>
+      <div class="right">
+        <button class="btn" id="btnModalClose" type="button">Cerrar</button>
+        <button class="btn" id="btnModalEdit" type="button" style="display:none;">Editar</button>
+        <button class="btn danger" id="btnModalDelete" type="button" style="display:none;">Borrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // =========================
+  // Publicación: pins.json
+  // =========================
+  // Este archivo lo subís al repo. Todos los usuarios lo cargan por fetch.
+  const PUBLISHED_PINS_URL = "pins.json";
+
+  // =========================
+  // Storage local (solo admin / trabajo)
+  // =========================
+  const STORAGE_KEY = "worldmap_pins_vB_1";
+  const ADMIN_FLAG_KEY = "worldmap_is_admin_vB_1";
+
+  // Admin passcode fijo
+  const ADMIN_PASSCODE = "2161";
+
+  // JSON version
+  const EXPORT_VERSION = 1;
+
+  // === DOM ===
+  const viewport = document.getElementById("viewport");
+  const stage = document.getElementById("stage");
+  const mapImg = document.getElementById("mapImg");
+  const pinLayer = document.getElementById("pinLayer");
+
+  const pinList = document.getElementById("pinList");
+  const pinCount = document.getElementById("pinCount");
+  const sourcePill = document.getElementById("sourcePill");
+
+  const btnReset = document.getElementById("btnReset");
+  const btnZoomIn = document.getElementById("btnZoomIn");
+  const btnZoomOut = document.getElementById("btnZoomOut");
+  const btnAdmin = document.getElementById("btnAdmin");
+  const rolePill = document.getElementById("rolePill");
+  const adminHelp = document.getElementById("adminHelp");
+
+  const btnExport = document.getElementById("btnExport");
+  const btnImport = document.getElementById("btnImport");
+  const btnClearLocal = document.getElementById("btnClearLocal");
+  const fileInput = document.getElementById("fileInput");
+
+  const modalBackdrop = document.getElementById("modalBackdrop");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalDesc = document.getElementById("modalDesc");
+  const modalHint = document.getElementById("modalHint");
+  const btnModalClose = document.getElementById("btnModalClose");
+  const btnModalEdit = document.getElementById("btnModalEdit");
+  const btnModalDelete = document.getElementById("btnModalDelete");
+
+  // === State ===
+  let pins = [];              // lo que se renderiza (public o local admin)
+  let sourceMode = "Public";  // "Public" | "Local(Admin)" | "Importado(Admin)" | "Local(Admin)-Fallback"
+  let isAdmin = loadIsAdmin();
+  let activePinId = null;
+
+  // pan/zoom
+  let panX = 0, panY = 0;
+  let scale = 1;
+  const MIN_SCALE = 0.35;
+  const MAX_SCALE = 3.0;
+
+  // drag
+  let dragging = false;
+  let dragStartX = 0, dragStartY = 0;
+  let dragOrigX = 0, dragOrigY = 0;
+
+  // === Utils ===
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  function uid(){ return "pin_" + Math.random().toString(16).slice(2) + "_" + Date.now().toString(16); }
+
+  function escapeHtml(str){
+    return String(str)
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function shorten(s, n){
+    const t = (s || "").trim();
+    if(t.length <= n) return t;
+    return t.slice(0, n - 1) + "…";
+  }
+
+  function setTransform(){
+    stage.style.transform = `translate(-50%, -50%) translate3d(${panX}px, ${panY}px, 0) scale(${scale})`;
+  }
+
+  function recenter(){ panX = 0; panY = 0; scale = 1; setTransform(); }
+
+  function getViewportRect(){ return viewport.getBoundingClientRect(); }
+
+  function viewportPointToNormalized(px, py){
+    const rect = getViewportRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    const localX = (px - cx - panX) / scale;
+    const localY = (py - cy - panY) / scale;
+
+    const imgW = mapImg.naturalWidth || mapImg.width;
+    const imgH = mapImg.naturalHeight || mapImg.height;
+    const imgLeft = -imgW / 2;
+    const imgTop  = -imgH / 2;
+
+    const withinX = localX - imgLeft;
+    const withinY = localY - imgTop;
+
+    return { nx: withinX / imgW, ny: withinY / imgH };
+  }
+
+  function zoomAt(delta, clientX, clientY){
+    const rect = getViewportRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    const oldScale = scale;
+    const newScale = clamp(oldScale * (delta > 0 ? 0.9 : 1.1), MIN_SCALE, MAX_SCALE);
+    if(newScale === oldScale) return;
+
+    const dx = clientX - cx - panX;
+    const dy = clientY - cy - panY;
+
+    const factor = newScale / oldScale;
+    panX = panX - dx * (factor - 1);
+    panY = panY - dy * (factor - 1);
+
+    scale = newScale;
+    setTransform();
+  }
+
+  function round6(n){ return Math.round(n * 1e6) / 1e6; }
+
+  // =========================
+  // Admin gating
+  // =========================
+  function loadIsAdmin(){ return localStorage.getItem(ADMIN_FLAG_KEY) === "1"; }
+
+  function setIsAdmin(v){
+    isAdmin = !!v;
+    localStorage.setItem(ADMIN_FLAG_KEY, isAdmin ? "1" : "0");
+    syncAdminUI();
+    // Cambia fuente según admin/no admin
+    if(isAdmin){
+      // al entrar a admin: usar local si existe, si no, clonar public a local para editar
+      ensureLocalWorkspace();
+      pins = loadLocalPins();
+      sourceMode = "Local(Admin)";
+      sourcePill.textContent = sourceMode;
+      renderPins();
+    }else{
+      // salir de admin: volver siempre a public (fetch)
+      loadPublishedPins().then(() => {
+        renderPins();
+      });
+    }
+  }
+
+  function syncAdminUI(){
+    rolePill.textContent = isAdmin ? "Modo admin" : "Modo usuario";
+    btnAdmin.textContent = isAdmin ? "Desactivar admin" : "Activar admin";
+    adminHelp.style.display = isAdmin ? "block" : "none";
+
+    const enabled = isAdmin;
+    btnExport.disabled = !enabled;
+    btnImport.disabled = !enabled;
+    btnClearLocal.disabled = !enabled;
+    btnExport.title = enabled ? "" : "Solo admin";
+    btnImport.title = enabled ? "" : "Solo admin";
+    btnClearLocal.title = enabled ? "" : "Solo admin";
+
+    // también ocultamos completamente si querés:
+    // btnExport.style.display = enabled ? "inline-flex" : "none";
+    // btnImport.style.display = enabled ? "inline-flex" : "none";
+    // btnClearLocal.style.display = enabled ? "inline-flex" : "none";
+  }
+
+  // =========================
+  // Local storage pins (workspace admin)
+  // =========================
+  function loadLocalPins(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    }catch{ return []; }
+  }
+
+  function saveLocalPins(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(pins));
+  }
+
+  function clearLocalPins(){
+    pins = [];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+    sourceMode = "Local(Admin)";
+    sourcePill.textContent = sourceMode;
+    renderPins();
+  }
+
+  // Si no hay workspace local, clona desde public para editar y después exportar
+  function ensureLocalWorkspace(){
+    const existing = loadLocalPins();
+    if(existing.length) return;
+    // si no hay nada local, clonar lo publicado
+    // (si todavía no cargó publicado, no pasa nada; se vuelve a setear luego)
+    if(Array.isArray(pins) && pins.length){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(pins));
+    }
+  }
+
+  // =========================
+  // Modal
+  // =========================
+  function openModal(pin){
+    activePinId = pin.id;
+    modalTitle.textContent = pin.title || "Sin título";
+    modalDesc.textContent = pin.desc || "";
+    modalHint.textContent = isAdmin ? "Admin: podés editar o borrar este pin." : "";
+    btnModalEdit.style.display = isAdmin ? "inline-flex" : "none";
+    btnModalDelete.style.display = isAdmin ? "inline-flex" : "none";
+    modalBackdrop.style.display = "flex";
+  }
+  function closeModal(){
+    activePinId = null;
+    modalBackdrop.style.display = "none";
+  }
+
+  // =========================
+  // CRUD pins (solo admin)
+  // =========================
+  function requireAdmin(){
+    if(isAdmin) return true;
+    alert("Solo admin puede realizar esta acción.");
+    return false;
+  }
+
+  function promptPinData(initialTitle, initialDesc){
+    const title = prompt("Título del punto de interés:", initialTitle || "");
+    if(title === null) return null;
+    const desc = prompt("Descripción (sin spoilers):", initialDesc || "");
+    if(desc === null) return null;
+    return { title: title.trim(), desc: desc.trim() };
+  }
+
+  function addPinAt(nx, ny){
+    if(!requireAdmin()) return;
+    const data = promptPinData("", "");
+    if(!data) return;
+
+    const p = {
+      id: uid(),
+      x: round6(clamp(nx, 0, 1)),
+      y: round6(clamp(ny, 0, 1)),
+      title: data.title || "Punto de interés",
+      desc: data.desc || ""
+    };
+    pins.push(p);
+    saveLocalPins();
+    renderPins();
+  }
+
+  function editPin(pinId){
+    if(!requireAdmin()) return;
+    const p = pins.find(x => x.id === pinId);
+    if(!p) return;
+    const data = promptPinData(p.title, p.desc);
+    if(!data) return;
+    p.title = data.title || p.title;
+    p.desc = data.desc || p.desc;
+    saveLocalPins();
+    renderPins();
+    openModal(p);
+  }
+
+  function deletePin(pinId){
+    if(!requireAdmin()) return;
+    const idx = pins.findIndex(x => x.id === pinId);
+    if(idx === -1) return;
+    const ok = confirm("¿Borrar este pin?");
+    if(!ok) return;
+    pins.splice(idx, 1);
+    saveLocalPins();
+    renderPins();
+    closeModal();
+  }
+
+  // =========================
+  // Export / Import (solo admin)
+  // =========================
+  function buildExportObject(){
+    return {
+      version: EXPORT_VERSION,
+      map: mapImg.getAttribute("src") || "Lands Between.jpg",
+      pins: pins.map(p => ({
+        id: p.id,
+        x: round6(Number(p.x)),
+        y: round6(Number(p.y)),
+        title: String(p.title || ""),
+        desc: String(p.desc || "")
+      }))
+    };
+  }
+
+  function downloadJson(obj, filename){
+    const data = JSON.stringify(obj, null, 2);
+    const blob = new Blob([data], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    URL.revokeObjectURL(url);
+  }
+
+  function validateImported(obj){
+    if(!obj || typeof obj !== "object") return "JSON inválido.";
+    if(obj.version !== EXPORT_VERSION) return "Versión incompatible (esperada: " + EXPORT_VERSION + ").";
+    if(!Array.isArray(obj.pins)) return "Falta pins[] o no es un array.";
+
+    for(const p of obj.pins){
+      if(!p || typeof p !== "object") return "Pin inválido.";
+      if(typeof p.id !== "string" || !p.id.trim()) return "Pin sin id.";
+      if(typeof p.x !== "number" || typeof p.y !== "number") return "Pin con x/y inválidos.";
+      if(p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1) return "Pin fuera de rango (x/y deben ser 0..1).";
+      if(typeof p.title !== "string" || typeof p.desc !== "string") return "Pin con title/desc inválidos.";
+    }
+    return null;
+  }
+
+  function importFromObject(obj){
+    if(!requireAdmin()) return;
+    const err = validateImported(obj);
+    if(err){ alert("Importación fallida: " + err); return; }
+
+    pins = obj.pins.map(p => ({
+      id: p.id,
+      x: round6(p.x),
+      y: round6(p.y),
+      title: p.title,
+      desc: p.desc
+    }));
+
+    saveLocalPins();
+    sourceMode = "Importado(Admin)";
+    sourcePill.textContent = sourceMode;
+    renderPins();
+    alert("Importado OK. Pins: " + pins.length);
+  }
+
+  // =========================
+  // Load publicado: fetch pins.json
+  // =========================
+  async function loadPublishedPins(){
+    try{
+      sourcePill.textContent = "Cargando…";
+      const res = await fetch(PUBLISHED_PINS_URL, { cache: "no-store" });
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      const obj = await res.json();
+
+      // Validamos formato pero NO exigimos pass, es público
+      const err = validateImported(obj);
+      if(err) throw new Error(err);
+
+      pins = obj.pins.map(p => ({
+        id: p.id,
+        x: round6(p.x),
+        y: round6(p.y),
+        title: p.title,
+        desc: p.desc
+      }));
+
+      sourceMode = "Public";
+      sourcePill.textContent = sourceMode;
+    }catch(e){
+      // Fallback: si no existe pins.json en el repo, usar local (solo lectura para usuarios)
+      const local = loadLocalPins();
+      pins = local;
+      sourceMode = local.length ? "Local(Admin)-Fallback" : "Sin datos";
+      sourcePill.textContent = sourceMode;
+    }
+  }
+
+  // =========================
+  // Render
+  // =========================
+  function renderPins(){
+    pinCount.textContent = String(pins.length);
+
+    const imgW = mapImg.naturalWidth || mapImg.width;
+    const imgH = mapImg.naturalHeight || mapImg.height;
+    pinLayer.style.width = imgW + "px";
+    pinLayer.style.height = imgH + "px";
+
+    pinLayer.innerHTML = "";
+    pinList.innerHTML = "";
+
+    pins.forEach(p => {
+      const el = document.createElement("div");
+      el.className = "pin";
+      el.style.left = (p.x * 100) + "%";
+      el.style.top  = (p.y * 100) + "%";
+      el.setAttribute("data-id", p.id);
+      el.innerHTML = `<div class="dot"></div><div class="stem"></div>`;
+
+      el.addEventListener("pointerdown", (ev) => {
+        ev.stopPropagation();
+        if(isAdmin && ev.shiftKey){
+          ev.preventDefault();
+          editPin(p.id);
+        }
+      });
+
+      el.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const pin = pins.find(x => x.id === p.id);
+        if(pin) openModal(pin);
+      });
+
+      el.addEventListener("contextmenu", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if(isAdmin) deletePin(p.id);
+      });
+
+      pinLayer.appendChild(el);
+
+      const li = document.createElement("div");
+      li.className = "item";
+      li.innerHTML = `<h3>${escapeHtml(p.title || "Sin título")}</h3><p>${escapeHtml(shorten(p.desc || "", 120))}</p>`;
+      li.addEventListener("click", () => openModal(p));
+      pinList.appendChild(li);
+    });
+  }
+
+  // =========================
+  // Events (pan/zoom y admin actions)
+  // =========================
+  viewport.addEventListener("pointerdown", (ev) => {
+    if(ev.target && ev.target.closest && ev.target.closest(".pin")) return;
+
+    // Admin: Shift+click agrega pin
+    if(isAdmin && ev.shiftKey && ev.button === 0){
+      const pt = viewportPointToNormalized(ev.clientX, ev.clientY);
+      if(pt.nx >= 0 && pt.nx <= 1 && pt.ny >= 0 && pt.ny <= 1){
+        addPinAt(pt.nx, pt.ny);
+      }
+      return;
+    }
+
+    dragging = true;
+    viewport.setPointerCapture(ev.pointerId);
+    dragStartX = ev.clientX;
+    dragStartY = ev.clientY;
+    dragOrigX = panX;
+    dragOrigY = panY;
+  });
+
+  viewport.addEventListener("pointermove", (ev) => {
+    if(!dragging) return;
+    panX = dragOrigX + (ev.clientX - dragStartX);
+    panY = dragOrigY + (ev.clientY - dragStartY);
+    setTransform();
+  });
+
+  viewport.addEventListener("pointerup", () => { dragging = false; });
+  viewport.addEventListener("pointercancel", () => { dragging = false; });
+
+  viewport.addEventListener("wheel", (ev) => {
+    ev.preventDefault();
+    zoomAt(ev.deltaY, ev.clientX, ev.clientY);
+  }, { passive:false });
+
+  btnReset.addEventListener("click", recenter);
+  btnZoomIn.addEventListener("click", () => { scale = clamp(scale * 1.1, MIN_SCALE, MAX_SCALE); setTransform(); });
+  btnZoomOut.addEventListener("click", () => { scale = clamp(scale * 0.9, MIN_SCALE, MAX_SCALE); setTransform(); });
+
+  btnAdmin.addEventListener("click", () => {
+    if(isAdmin){ setIsAdmin(false); return; }
+    const pass = prompt("Clave admin:", "");
+    if(pass === null) return;
+    if(String(pass).trim() !== ADMIN_PASSCODE){
+      alert("Clave incorrecta.");
+      return;
+    }
+    setIsAdmin(true);
+  });
+
+  // Export/Import SOLO admin (también bloqueado por disabled, pero igual validamos)
+  btnExport.addEventListener("click", () => {
+    if(!requireAdmin()) return;
+    const obj = buildExportObject();
+    downloadJson(obj, "pins.json");
+  });
+
+  btnImport.addEventListener("click", () => {
+    if(!requireAdmin()) return;
+    fileInput.value = "";
+    fileInput.click();
+  });
+
+  fileInput.addEventListener("change", async () => {
+    if(!requireAdmin()) return;
+    const file = fileInput.files && fileInput.files[0];
+    if(!file) return;
+    try{
+      const text = await file.text();
+      const obj = JSON.parse(text);
+      importFromObject(obj);
+    }catch(e){
+      alert("Importación fallida: JSON inválido.");
+    }
+  });
+
+  btnClearLocal.addEventListener("click", () => {
+    if(!requireAdmin()) return;
+    const ok = confirm("¿Borrar TODOS los pines locales de este navegador?");
+    if(!ok) return;
+    clearLocalPins();
+  });
+
+  btnModalClose.addEventListener("click", closeModal);
+  modalBackdrop.addEventListener("click", (ev) => { if(ev.target === modalBackdrop) closeModal(); });
+
+  btnModalEdit.addEventListener("click", () => { if(isAdmin && activePinId) editPin(activePinId); });
+  btnModalDelete.addEventListener("click", () => { if(isAdmin && activePinId) deletePin(activePinId); });
+
+  mapImg.addEventListener("load", async () => {
+    recenter();
+
+    // Siempre cargar publicado primero para TODOS
+    await loadPublishedPins();
+
+    // Si el browser quedó en admin, swap a local workspace automáticamente
+    // (si no querés esto, comentá este bloque)
+    if(isAdmin){
+      ensureLocalWorkspace();
+      pins = loadLocalPins();
+      sourceMode = "Local(Admin)";
+      sourcePill.textContent = sourceMode;
+    }
+
+    renderPins();
+  });
+
+  // Initial UI
+  syncAdminUI();
+  setTransform();
+})();
+</script>
+
+</body>
+</html>

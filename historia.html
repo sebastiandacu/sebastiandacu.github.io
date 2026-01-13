@@ -1,0 +1,800 @@
+<!-- historia.html (FULL REPLACE) -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Historia</title>
+
+  <style>
+    :root{
+      --bg:#0e0e11; --panel:#16161d; --accent:#c9a24d;
+      --text:#e6e6eb; --muted:#9a9aa5; --border:#2a2a36;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",system-ui,sans-serif;}
+    html{scroll-behavior:smooth;}
+    body{background:radial-gradient(circle at top,#1b1b23,var(--bg));color:var(--text);min-height:100vh;}
+
+    header{
+      padding:18px 40px;border-bottom:1px solid #24242d;
+      display:flex;justify-content:space-between;align-items:center;
+      position:sticky;top:0;background:rgba(14,14,17,.85);
+      backdrop-filter:blur(8px);z-index:50;
+    }
+    header h1{font-size:1.2rem;letter-spacing:.4px;}
+    nav{display:flex;gap:22px;align-items:center;}
+    .nav-item{position:relative;}
+    .nav-item>a{color:var(--text);text-decoration:none;font-weight:600;font-size:.95rem;padding:10px 8px;display:inline-block;}
+    .nav-item>a:hover{color:var(--accent);}
+
+    .dropdown{
+      position:absolute;top:120%;left:0;background:var(--panel);
+      border:1px solid var(--border);border-radius:10px;min-width:230px;
+      opacity:0;pointer-events:none;transform:translateY(-6px);
+      transition:.18s ease;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:10;
+    }
+    .dropdown a{
+      display:block;padding:12px 14px;text-decoration:none;color:var(--text);font-size:.93rem;
+      border-bottom:1px solid rgba(42,42,54,.5);
+    }
+    .dropdown a:last-child{border-bottom:none;}
+    .dropdown a:hover{background:#20202a;color:var(--accent);}
+    .nav-item:hover .dropdown{opacity:1;pointer-events:auto;transform:none;}
+
+    main{padding:48px 40px;max-width:1050px;margin:auto;}
+
+    .topbar{
+      display:none;margin:0 0 16px 0;border:1px solid var(--border);
+      background:rgba(22,22,29,.55);border-radius:14px;padding:12px 14px;
+      align-items:center;justify-content:space-between;gap:10px;
+    }
+    .topbar .left{color:var(--muted);font-size:.92rem;line-height:1.4;}
+    .topbar .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
+    .btn{
+      text-decoration:none;color:var(--text);border:1px solid rgba(42,42,54,.9);
+      background:rgba(14,14,17,.55);padding:8px 10px;border-radius:12px;
+      font-size:.9rem;font-weight:600;white-space:nowrap;
+    }
+    .btn:hover{border-color:rgba(201,162,77,.55);color:var(--accent);}
+
+    .view{display:none;}
+
+    .hub{
+      border:1px solid var(--border);
+      background:linear-gradient(145deg,#1b1b26,#121218);
+      border-radius:18px;padding:26px;
+    }
+    .hub h2{color:var(--accent);margin-bottom:10px;font-size:1.8rem;}
+    .hub p{color:var(--muted);line-height:1.65;max-width:900px;}
+
+    .grid{margin-top:16px;display:grid;grid-template-columns:repeat(12,1fr);gap:14px;}
+    .card{
+      grid-column:span 6;border:1px solid var(--border);background:rgba(22,22,29,.8);
+      border-radius:14px;padding:16px;text-decoration:none;color:var(--text);
+      transition:transform .15s ease,border-color .15s ease;
+    }
+    .card:hover{border-color:rgba(201,162,77,.55);transform:translateY(-1px);}
+    .card h3{margin-bottom:6px;font-size:1.05rem;}
+    .card p{color:var(--muted);line-height:1.55;font-size:.95rem;}
+
+    .category{
+      border:1px solid var(--border);background:rgba(22,22,29,.6);
+      border-radius:16px;padding:20px;
+    }
+    .category h2{color:var(--accent);margin-bottom:6px;font-size:1.35rem;}
+    .category .desc{color:var(--muted);line-height:1.65;margin-top:6px;}
+
+    .item{
+      margin-top:14px;border-top:1px solid rgba(42,42,54,.6);
+      padding-top:14px;display:flex;gap:14px;align-items:flex-start;justify-content:space-between;
+    }
+    .item:first-of-type{border-top:none;padding-top:0;}
+    .item .txt{max-width:820px;}
+    .item h3{margin-bottom:6px;font-size:1.1rem;}
+    .item p{color:var(--muted);line-height:1.65;}
+    .item .go{flex:0 0 auto;align-self:center;}
+
+    .detail{
+      border:1px solid var(--border);background:rgba(22,22,29,.6);
+      border-radius:16px;padding:22px;
+    }
+    .detail h2{color:var(--accent);font-size:1.55rem;margin-bottom:8px;}
+    .detail .sub{color:var(--muted);line-height:1.65;margin-bottom:14px;}
+    .detail .body{color:var(--text);line-height:1.75;}
+    .detail .body p{margin:10px 0;color:var(--muted);}
+    .detail .body h3{margin-top:18px;margin-bottom:8px;color:var(--text);font-size:1.05rem;}
+
+    @media (max-width:900px){
+      header{padding:16px 18px;}
+      main{padding:34px 18px;}
+      .card{grid-column:span 12;}
+      nav{gap:10px;}
+      .nav-item>a{padding:10px 6px;}
+      .item{flex-direction:column;align-items:stretch;}
+      .item .go{align-self:flex-start;}
+    }
+
+    /* --- Global Search (Header) --- */
+header{gap:18px;}
+.brand{display:flex;align-items:center;gap:14px;min-width:240px;}
+.searchbar{
+  display:flex;align-items:center;gap:10px;
+  border:1px solid rgba(42,42,54,.9);
+  background:rgba(14,14,17,.45);
+  border-radius:14px;padding:8px 10px;
+  min-width:320px;max-width:520px;flex:1;
+}
+.searchbar input{
+  width:100%;border:none;outline:none;background:transparent;color:var(--text);
+  font-size:.95rem;
+}
+.searchbar input::placeholder{color:rgba(154,154,165,.85);}
+.searchbar .k{
+  color:rgba(154,154,165,.85);
+  font-size:.82rem;border:1px solid rgba(42,42,54,.8);
+  padding:4px 8px;border-radius:999px;white-space:nowrap;
+}
+@media (max-width:900px){
+  .brand{min-width:auto;}
+  .searchbar{min-width:0;max-width:none;}
+}
+
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Crónicas del Mundo</h1>
+
+    <form class="searchbar" action="search.html" method="GET" role="search" title="Buscar en todo el sitio">
+      <input name="q" type="search" placeholder='Buscar… (ej: Stormveil, "Guerra de los Dragones")' autocomplete="off" />
+      <span class="k">Enter</span>
+    </form>
+  </div>
+
+  <nav>
+    <div class="nav-item"><a href="index.html">Inicio</a></div>
+
+    <div class="nav-item">
+      <a href="organizaciones.html">Organizaciones</a>
+      <div class="dropdown">
+        <a href="organizaciones.html#ordenes-militares">Órdenes Militares</a>
+        <a href="organizaciones.html#casas-nobles">Casas Nobles</a>
+        <a href="organizaciones.html#gremios">Gremios</a>
+        <a href="organizaciones.html#cultos">Otros</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="naciones.html">Naciones</a>
+      <div class="dropdown">
+        <a href="naciones.html#reinos-humanos">Reinos Mortales</a>
+        <a href="naciones.html#dominios-elficos">Puntos de Interes</a>
+        <a href="naciones.html#territorios-salvajes">Regiones</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="historia.html">Historia</a>
+      <div class="dropdown">
+        <a href="historia.html#eras">Eras</a>
+        <a href="historia.html#guerras">Guerras Importantes</a>
+        <a href="historia.html#reciente">Eventos Recientes</a>
+        <a href="historia.html#personas">Seres Relevantes</a>
+        <a href="historia.html#tradiciones">Tradiciones</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="cosmologia.html">Cosmología</a>
+      <div class="dropdown">
+        <a href="cosmologia.html#dioses">Elegidos</a>
+        <a href="cosmologia.html#magia">Magia</a>
+      </div>
+    </div>
+
+    <div class="nav-item"><a href="mapamundi.html">Mapamundi</a></div>
+  </nav>
+</header>
+
+
+<main>
+  <div class="topbar" id="topbar">
+    <div class="left" id="crumbs">Historia</div>
+    <div class="actions">
+      <a class="btn" href="historia.html" id="btnHub">Volver a Historia</a>
+      <a class="btn" href="historia.html#eras" id="btnBackCategory" style="display:none;">Volver a la categoría</a>
+    </div>
+  </div>
+
+  <section class="view" id="viewHub">
+    <div class="hub">
+      <h2>Historia</h2>
+      <p>
+        Elegí un eje (eras, guerras, eventos recientes). Cada entrada muestra solo conocimiento público.
+      </p>
+
+      <div class="grid">
+        <a class="card" href="historia.html#eras">
+          <h3>Eras</h3>
+          <p>Períodos históricos y cambios visibles en el mundo.</p>
+        </a>
+        <a class="card" href="historia.html#guerras">
+          <h3>Guerras Importantes</h3>
+          <p>Conflictos conocidos, causas públicas y consecuencias.</p>
+        </a>
+        <a class="card" href="historia.html#reciente">
+          <h3>Eventos Recientes</h3>
+          <p>Hechos de las últimas décadas (lo que se comenta en tabernas).</p>
+        </a>
+        <a class="card" href="historia.html#personas">
+          <h3>Seres Relevantes</h3>
+          <p>Seres (personas o criaturas) de gran importancia en las Tierras Intermedias.</p>
+        </a>
+        <a class="card" href="historia.html#tradiciones">
+          <h3>Tradiciones</h3>
+          <p>Costumbres, rituales y prácticas culturales conocidas a través del mundo.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="viewCategory">
+    <div class="category">
+      <h2 id="catTitle">Categoría</h2>
+      <p class="desc" id="catDesc"></p>
+      <div id="catList"></div>
+    </div>
+  </section>
+
+  <section class="view" id="viewDetail">
+    <div class="detail">
+      <h2 id="detailTitle">Título</h2>
+      <div class="sub" id="detailSub"></div>
+      <div class="body" id="detailBody"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const DATA = {
+    categories: [
+      {
+        id: "eras",
+        title: "Eras",
+        desc: "Períodos históricos que cualquier erudito o viajero podría nombrar.",
+        items: [
+          {
+            id: "era-del-hierro",
+            name: "Era del Cielo Abierto",
+            synopsis: "Un tiempo previo al mundo mortal, del que solo sobreviven mitos teológicos y símbolos de una luz jamás presenciada.",
+            loreHtml: `
+<p>
+La Era del Cielo Abierto no pertenece a la historia, sino a la doctrina. Ningún registro mortal afirma que los Cielos hayan sido distintos, ni que el Sol haya sido visto alguna vez por criatura viva. Aun así, su existencia persiste como mito fundacional, anterior al Árbol Áureo y a toda forma de vida conocida.
+</p>
+
+<p>
+Según la tradición del Orden Dorado, la Luz Solar no era una luz para ser contemplada, sino una fuente pura, reservada únicamente a lo divino. Aquellos que alguna vez estuvieron más cerca de ella —afirman los textos— no fueron testigos, sino portadores. De ese principio derivaría toda noción de linaje sagrado.
+</p>
+
+<p>
+Fuera de la doctrina, otros sostienen que el Sol nunca estuvo destinado al mundo, y que la tormenta eterna de los Cielos no es castigo ni accidente, sino una barrera impuesta desde el origen. De ser así, la pregunta no es por qué nadie vio el Sol, sino por qué tantos continúan buscándolo.
+</p>
+`
+          },
+          {
+  id: "era-del-primer-resplandor",
+  name: "Era del Primer Resplandor",
+  synopsis: "El surgimiento de la Luz terrenal y el nacimiento de la vida mortal bajo un cielo sellado.",
+  loreHtml: `
+<p>
+Cuando los Cielos se cerraron y el legendario Sol quedó oculto tras la tormenta eterna, las Tierras Intermedias comenzaron a apagarse lentamente, como si el mundo mismo hubiera perdido algo que nunca llegó a comprender del todo.
+</p>
+
+<p>
+Las leyendas relatan que, ante esa penumbra creciente, aquellos que habitaban los Cielos descendieron a la superficie y se asentaron como los primeros moradores del mundo. En ese tiempo se formó el <strong>Campo Dorado</strong>, y en su centro fue plantada la raíz del <strong>Árbol Áureo</strong>, de la cual emanó un nuevo resplandor.
+</p>
+
+<p>
+De esa Luz surgió toda vida conocida. Incluso hoy, quienes se aproximan al Campo Dorado aseguran distinguir a la distancia las siluetas de aquellos precursores, inmóviles y enredados en la tierra, sus cuerpos petrificados en un oro apagado que aún refleja la Luz que una vez sostuvieron.
+</p>
+`
+},
+{
+  id: "era-de-los-dragones",
+  name: "Era de los Dragones",
+  synopsis: "El dominio de las primeras criaturas superiores nacidas bajo la Luz del Árbol, antes del ascenso mortal.",
+  loreHtml: `
+<p>
+Con el crecimiento del <strong>Árbol Áureo</strong> y la expansión de su Luz, las Tierras Intermedias comenzaron a poblarse de nuevas formas de vida. Entre ellas surgieron los <strong>Dragones</strong> y criaturas afines, seres que evolucionaron con mayor rapidez y poder que el resto, anteriores incluso a los Mortales.
+</p>
+
+<p>
+Las leyendas afirman que dominaron los cielos y rozaron las nubes selladas, reinando sobre un mundo aún joven, donde la vida no conocía fronteras ni jerarquías definidas. Su presencia imponía respeto absoluto, y aun aquellos de linaje divino evitaban enfrentarlos abiertamente.
+</p>
+
+<p>
+Con el tiempo aparecieron los <strong>Mortales</strong>, portadores de una voluntad distinta. Sin alas ni eternidad, su número y determinación alteraron el equilibrio. Poco a poco, los Dragones fueron forzados a retirarse, ocultándose en alturas inaccesibles y profundidades olvidadas. Con su declive comenzó una nueva era: la de las <strong>Raíces Mortales</strong>.
+</p>
+`
+},
+{
+  id: "era-de-las-raices-mortales",
+  name: "Era de las Raíces Mortales",
+  synopsis: "El asentamiento definitivo de los Mortales y el surgimiento de los primeros reinos bajo la Luz del Árbol.",
+  loreHtml: `
+<p>
+Tras el repliegue de las criaturas aladas que durante generaciones dominaron los cielos, los <strong>Mortales</strong> comenzaron a asentarse de forma permanente en las Tierras Intermedias. Aldeas, fortalezas y caminos surgieron donde antes solo había refugios temporales, dando forma a las primeras sociedades organizadas.
+</p>
+
+<p>
+Con el crecimiento de estas comunidades, nacieron los primeros <strong>Reinos</strong> y linajes, cada uno enraizado en la tierra que habitaba. La <strong>Luz del Árbol Áureo</strong> permitió la vida, pero también introdujo dependencia: proteger las raíces, los campos y los rituales se volvió una cuestión de supervivencia.
+</p>
+
+<p>
+No todos los Mortales compartieron la misma visión. Algunos veneraron al Árbol como origen absoluto, otros buscaron limitar su influencia, y no faltaron quienes creyeron que el futuro del mundo debía forjarse lejos de toda fe. De estas diferencias surgieron alianzas, conflictos y las primeras guerras verdaderamente mortales, marcando a las Tierras Intermedias con raíces que aún hoy sostienen —y dividen— al mundo.
+</p>
+`
+},
+
+{
+  id: "era-del-orden-dorado",
+  name: "Era del Orden Dorado",
+  synopsis: "La imposición de un orden unificado bajo la Luz del Árbol Áureo y el surgimiento de la autoridad central.",
+  loreHtml: `
+<p>
+A pesar del ascenso de los Mortales y del surgimiento de los Reinos, su grandeza no logró ocultar su rasgo más persistente: la ambición. Las naciones comenzaron a chocar entre sí, primero en lo político y lo social, y luego en conflictos abiertos que empujaron a las Tierras Intermedias al borde del colapso.
+</p>
+
+<p>
+En medio de ese caos creciente, en los cimientos de un asentamiento a las afueras del <strong>Campo Dorado</strong>, una familia de linaje divino —la <strong>Casa Lannister</strong>— fundó el <strong>Orden Dorado</strong>. Desde allí alzaron una fortaleza que se convertiría en reino, dominando la <strong>Meseta Altus</strong> e imponiendo una nueva forma de estabilidad basada en la fe en la <strong>Luz del Árbol Áureo</strong>.
+</p>
+
+<p>
+Bajo la promesa de paz y prosperidad, el Orden extendió su influencia y logró unificar gran parte de las Tierras Intermedias. Fue entonces cuando se instituyó la <strong>Mesa Redonda</strong>, un consejo donde las Casas Nobles más influyentes de cada nación obtenían voz en los asuntos del mundo. Este sistema trajo consigo un periodo de relativa estabilidad, comercio y crecimiento, aunque cimentado sobre concesiones, silencios forzados y una paz que no todos aceptaron por igual.
+</p>
+`
+},
+
+{
+  id: "era-del-ocaso",
+  name: "Era del Ocaso",
+  synopsis: "La descomposición del orden establecido y el inicio del colapso de las Tierras Intermedias.",
+  loreHtml: `
+<p>
+Durante gran parte del reinado del <strong>Orden Dorado</strong>, la vida en las Tierras Intermedias fue dura, pero estable. Los Reinos prosperaban bajo una paz frágil, sostenida por la fe, la ley y la presencia de los <strong>Elegidos</strong>, servidores de los Reinos y custodios del <strong>Árbol Áureo</strong>.
+</p>
+
+<p>
+Todo cambió con su desaparición. Privado de aquellos que sostenían su vínculo con el mundo, el Árbol comenzó a marchitarse lentamente, y con él, la vida misma. Los más ancianos fueron los primeros en caer, y pronto el temor se extendió entre los Mortales: la decadencia del Árbol solo podía significar una perdición inevitable.
+</p>
+
+<p>
+En su desesperación, las naciones buscaron soluciones donde nunca antes se habían atrevido a mirar. Así resurgió una magia prohibida por el propio Orden Dorado: la <strong>Nigromancia</strong>. Ejecuciones forzadas, sacrificios y guerras cada vez más cruentas se volvieron comunes, todo en un intento fallido de alimentar al Árbol con aquello que ya no podía sostenerlo.
+</p>
+
+<p>
+Nada funcionó. La magia de los Elegidos era única, y su paso al <strong>Campo Dorado</strong> inaccesible para los Mortales. Incapaces de siquiera tocar sus fundamentos, los Reinos ofrecieron recompensas inmensas por cualquier rastro de los desaparecidos, aun cuando una amenaza mayor comenzaba a alzarse.
+</p>
+
+<p>
+Con los Mortales debilitados por la decadencia y la guerra, los <strong>Dragones</strong> resurgieron de su largo repliegue. Acompañados por nuevos aliados, tanto Mortales como de linaje divino, proclamaron la <strong>Guerra de los Dragones</strong>. Las Tierras Intermedias se fragmentaron, las viejas alianzas colapsaron, y mientras el mundo se desangraba, el <strong>Árbol Áureo</strong> continuó marchitándose, como si aguardara un salvador… o un final definitivo.
+</p>
+`
+}
+
+        ]
+      },
+      {
+        id: "guerras",
+        title: "Guerras Importantes",
+        desc: "Conflictos conocidos por su impacto en mapas y generaciones.",
+        items: [
+          {
+  id: "guerra-por-los-cielos",
+  name: "Guerra por los Cielos",
+  synopsis: "Leyenda fundacional sobre la caída de los Dioses y el cierre del firmamento.",
+  loreHtml: `
+<p>
+Relato público: Cuentos y cantos narran una guerra imposible, librada en los Cielos entre los Dioses y entidades mayores. Se dice que los Dioses lucharon por conservar su lugar en la creación y que, al perder, fueron desterrados a las Tierras Intermedias. Nadie coincide en los detalles, pero todos concuerdan en el resultado: los Cielos se cerraron para siempre.
+</p>
+<h3>Consecuencias</h3>
+<p>
+Mitos religiosos, símbolos prohibidos, ruinas imposibles de fechar y una tormenta eterna que aún cubre el firmamento. Muchos linajes nobles reclaman descender de quienes sobrevivieron a esta guerra.
+</p>
+`
+},
+{
+  id: "guerra-contra-los-alados",
+  name: "Guerra contra los Alados",
+  synopsis: "Conflicto ancestral que marcó el fin del dominio absoluto de los Dragones.",
+  loreHtml: `
+<p>
+Relato público: Las leyendas cuentan que, cuando los Dragones dominaban los cielos y la tierra, Mortales y seres de linaje superior se alzaron contra ellos. Mediante coraje, número y sacrificio, lograron forzar a las criaturas aladas a retirarse de los centros del mundo.
+</p>
+<h3>Consecuencias</h3>
+<p>
+Fortalezas anti-dragón en ruinas, armas diseñadas para atravesar escamas, juramentos heredados y regiones donde los Dragones nunca volvieron a posar sus alas. El resentimiento dracónico nace aquí.
+</p>
+`
+},
+{
+  id: "guerra-por-la-corona",
+  name: "Guerra por la Corona",
+  synopsis: "Primera gran guerra entre Reinos mortales por recursos y supremacía.",
+  loreHtml: `
+<p>
+Relato público: Considerada la primera guerra verdaderamente mortal, enfrentó a los Reinos emergentes por el control de las fértiles reservas de Liurnia. Lo que comenzó como disputas comerciales derivó en campañas prolongadas y devastadoras.
+</p>
+<h3>Consecuencias</h3>
+<p>
+Fronteras artificiales, ciudades fortificadas, odios hereditarios entre Casas Nobles y el surgimiento de ejércitos permanentes. Muchos apellidos actuales nacieron o se extinguieron durante esta guerra.
+</p>
+`
+},
+{
+  id: "guerra-por-la-corona-arcana",
+  name: "Guerra por la Corona Arcana",
+  synopsis: "Asedio masivo motivado por el control de artefactos y saberes mágicos.",
+  loreHtml: `
+<p>
+Relato público: Tras la fundación de la Capital Arcana, varias naciones intentaron apoderarse de sus reliquias y conocimientos. Una coalición lanzó un ataque conjunto que habría destruido la ciudad de no ser por la defensa liderada por Glynnmire.
+</p>
+<h3>Consecuencias</h3>
+<p>
+Regiones devastadas por magia residual, zonas donde los hechizos fallan o se desbordan, tratados de no proliferación arcana y un temor persistente hacia los grandes centros mágicos.
+</p>
+`
+},
+{
+  id: "guerra-de-la-gracia",
+  name: "Guerra de la Gracia",
+  synopsis: "Cruzada religiosa emprendida en nombre de la Luz del Árbol Áureo.",
+  loreHtml: `
+<p>
+Relato público: Convocada por el Orden Dorado, esta guerra buscó erradicar herejías y regiones que rechazaban la Luz del Árbol. Fue presentada como una purificación necesaria para preservar la estabilidad del mundo.
+</p>
+<h3>Consecuencias</h3>
+<p>
+Ciudades arrasadas, cultos prohibidos, resentimiento profundo hacia la fe del Árbol y el aislamiento de regiones como Caelid. Muchos aún veneran mártires de ambos bandos.
+</p>
+`
+},
+{
+  id: "guerra-de-la-sangre",
+  name: "Guerra de la Sangre",
+  synopsis: "Conflictos prolongados y sin frente claro en un intento desesperado por sostener al Árbol Áureo.",
+  loreHtml: `
+<p>
+Relato público: Oficialmente justificada por disputas territoriales, recursos y alianzas rotas, esta guerra se caracterizó por su brutalidad y falta de objetivos claros. En la práctica, fue una sucesión de matanzas destinadas a producir muertos en cantidades masivas.
+</p>
+<h3>Consecuencias</h3>
+<p>
+Campos de batalla permanentes, generaciones enteras criadas en guerra, normalización de ejecuciones y el surgimiento de la Nigromancia como práctica desesperada. Ningún tratado logró cerrarla por completo.
+</p>
+`
+},{
+  id: "guerra-de-los-dragones",
+  name: "Guerra de los Dragones",
+  synopsis: "Conflicto actual en el que los Dragones buscan recuperar su dominio perdido.",
+  loreHtml: `
+<p>
+Relato público: Aprovechando la debilidad de los Mortales y la decadencia del Árbol Áureo, los Dragones han vuelto a atacar posiciones clave. No buscan conquistar reinos, sino eliminar amenazas y reclamar territorios antiguos.
+</p>
+<h3>Consecuencias</h3>
+<p>
+Ciudades evacuadas, rutas comerciales cerradas, ejércitos reclutando sin distinción y el miedo constante al fuego desde el cielo. Nadie cree que esta guerra termine como las anteriores.
+</p>
+`
+},
+
+        ]
+      },
+      {
+        id: "reciente",
+        title: "Eventos Recientes",
+        desc: "Hechos relativamente cercanos. Lo que aparece en crónicas y rumores consistentes.",
+        items: [
+          {
+  id: "caida-de-glynnmire",
+  name: "La Caída de Glynnmire",
+  synopsis: "La destrucción de la Capital Arcana en un ataque fulminante que marcó el inicio real de la Guerra de los Dragones.",
+  loreHtml: `
+<p>
+Relato público: Días después de los primeros avistamientos de un Alado en los cielos, la <strong>Capital Arcana de Glynnmire</strong> fue atacada por la <strong>Legión Dracónida</strong>, liderada por el Dragón Liche <strong>Fortissax</strong>. El asalto duró apenas dos horas. Durante ese tiempo, la ciudad fue arrasada por tormentas de truenos rojos que destruyeron torres, academias y barrios enteros.
+</p>
+
+<p>
+La mayoría de los ciudadanos y magos lograron evacuar hacia <strong>Thyr Vale</strong>, iniciando un exilio forzado. Otros, negándose a abandonar el saber arcano de Liurnia, fundaron la <strong>Academia de Morvain</strong>, con el objetivo de preservar la magia sobreviviente. Glynnmire permanece en ruinas, y nadie ha vuelto a reclamarla.
+</p>
+`
+},
+
+{
+  id: "exilio-draconido",
+  name: "El Exilio Dracónido",
+  synopsis: "La expulsión de los Dracónidos de Liurnia por temor a su vínculo con los Dragones.",
+  loreHtml: `
+<p>
+Relato público: Tras la declaración formal de la <strong>Guerra de los Dragones</strong>, la <strong>Mesa Redonda</strong> consideró a los Dracónidos una amenaza potencial, acusándolos de compartir linaje o lealtad con los Dragones. Sin pruebas concluyentes, se decretó su exilio inmediato.
+</p>
+
+<p>
+Despojados de sus hogares en Liurnia, los Dracónidos fueron forzados a migrar hacia <strong>Caelid</strong>, donde fundaron nuevos asentamientos en tierras hostiles y marcadas por la Podredumbre. Desde entonces, su relación con el resto de las Tierras Intermedias se ha visto teñida por el resentimiento y la desconfianza.
+</p>
+`
+},
+
+{
+  id: "quemada-de-beaford",
+  name: "La Quemada de Beaford",
+  synopsis: "La destrucción de un pueblo agrícola que expuso la violencia sectaria del Ocaso.",
+  loreHtml: `
+<p>
+Relato público: Beaford era un pueblo agrícola próspero de Liurnia, conocido por sus campos verdes, su comercio constante y la tranquilidad de sus calles. Todo terminó cuando un culto identificado como la <strong>Llama Primordial</strong> atacó el asentamiento, acusándolo de ser seguidor de la Luz del Árbol.
+</p>
+
+<p>
+El ataque fue rápido y absoluto. Gran parte de la población murió, y el pueblo fue reducido a cenizas. Se dice que el motivo fue la cercanía ideológica del alcalde con <strong>Leyndell</strong>, a la que visitaba con frecuencia. Beaford nunca fue reconstruido, y hoy su nombre se menciona como advertencia, no como lugar.
+</p>
+`
+},
+
+{
+  id: "llegada-de-los-orientales",
+  name: "La Llegada de los Orientales",
+  synopsis: "La aparición de potencias extranjeras que alteraron el equilibrio político de Leyndell.",
+  loreHtml: `
+<p>
+Relato público: Hace algunos años, una flota de barcos de tecnología desconocida arribó a las costas de la <strong>Meseta Altus</strong>. Sus ocupantes, conocidos como los <strong>Sakai</strong>, fueron recibidos por la <strong>Casa Lannister</strong>. Poco después, una segunda Casa, los <strong>Karswald</strong>, emergió junto a ellos en el escenario político.
+</p>
+
+<p>
+En conjunto, estas fuerzas participaron en la formación del <strong>Círculo</strong>, consolidando su influencia sobre <strong>Leyndell</strong> y el gobierno de las Tierras Intermedias. Hasta el día de hoy, los verdaderos intereses de los Sakai y los Karswald permanecen inciertos, aunque su poderío militar y tecnológico es innegable.
+</p>
+`
+}
+
+        ]
+      },
+
+      {
+        id: "personas",
+        title: "Seres Relevantes",
+        desc: "Figuras y entidades conocidas por el público. Sin detalles privados o spoilers (solo reputación, rol y hechos ampliamente difundidos).",
+        items: [
+          {
+            id: "fortissax",
+            name: "Fortissax, el Dragón Liche",
+            synopsis: "Uno de los pocos Dragones Antiguos que aun viven en las Tierras Intermedias, y el responsable de la caida de la Capital Arcana.",
+            loreHtml: `
+<p>
+Cuando uno menciona a los dragones, el nombre 'Fortissax' jamas deja de retumbar entre conversaciones. Segun cuentan los historiadores de Leyndell, Fortissax fue uno de los Tres Dragones Ancianos que descendieron a la superficie durante la pelea contra los precursores a los Mortales. <br> El, junto con Lansseax y Gransax, chocaron contra los primeros semi-dioses, y en un combate mortal, fueron obligados al exilio. <br> Fortissax es un dragon de oropel oscuro que maneja la arcana elemental de los rayos dorados y escarlata, midiendo alrededor de 12 metros de alto.
+</p>
+`
+          },
+          {
+            id: "mesa-redonda",
+            name: "Dragona Anciana Lansseax",
+            synopsis: "Hermana de Fortissax, y una de los Tres Dragones Ancianos que aun viven.",
+            loreHtml: `
+<p>
+A diferencia de su hermano Fortissax, la Dragona Anciana Lansseax no se ha mostrado en carne desde el Exilio. <br> Lansseax es una dragona que mide alrededor de 14 metros de alto, con escalas blancas y rojas, portando la magia arcana de los Rayos Escarlata, pero en su propio estilo.
+</p>
+`
+          },
+          {
+            id: "casa-lannister",
+            name: "Dragon Anciano Gransax",
+            synopsis: "Hijo del Señor Dragon Placidussax, y uno de los Tres Dragones Ancianos que se mantienen con vida.",
+            loreHtml: `
+<p>
+A diferencia de los otros dos Dragones Ancianos, Gransax mide alrededor de 24 metros de alto y 330 de largo, y es considerado el Dragon mas temible de las Tierras Intermedias, despues de su padre. Luego del Exilio, no se lo vio mas volando por los cielos de las Tierras Intermedias, pero hay rumores de que la Legion Draconida esta planeando su regreso.
+</p>
+`
+          },
+          {
+  id: "la-llama-primordial",
+  name: "Señor Dragón Placidussax",
+  synopsis: "Soberano de los Dragones y primer señor reconocido de las Tierras Intermedias.",
+  loreHtml: `
+<p>
+Relato público: <strong>Placidussax</strong> es recordado como el Señor de los Dragones y el gobernante de una era anterior al dominio mortal. Bajo su estandarte, las criaturas aladas reinaron los cielos y las alturas, cuando el Árbol Áureo aún no había impuesto su hegemonía sobre el mundo.
+</p>
+
+<p>
+Las crónicas coinciden en que los Dragones no fueron derrotados, sino obligados a retirarse. Las guerras contra los Mortales se volvieron insostenibles, y Placidussax ordenó el exilio de su especie para evitar su extinción. Desde entonces, los Dragones se ocultaron en regiones inaccesibles, alturas prohibidas y dominios olvidados.
+</p>
+
+<p>
+Su nombre ha sido vinculado a la llamada <strong>Llama Primordial</strong>, no como su origen, sino como símbolo. Los cultos que rechazan la Luz del Árbol ven en los Dragones un ejemplo de poder que no depende de la gracia ni del orden impuesto. Para ellos, el fuego dracónico representa una existencia anterior a la fe.
+</p>
+
+<p>
+El Orden Dorado sostiene que Placidussax pertenece a un pasado superado, pero su nombre persiste cada vez que un Dragón desciende de los cielos, o cuando antiguos juramentos de fuego resurgen entre las cenizas de la historia.
+</p>
+`
+},
+{
+  id: "senor-del-circulo",
+  name: "Godwyn, Señor del Círculo",
+  synopsis: "Primer mortal en ocupar el Trono Áureo del Círculo y soberano absoluto de las Tierras Intermedias.",
+  loreHtml: `
+<p>
+Relato público: El <strong>Trono Áureo</strong> no es un título heredado ni concedido por voto. Desde tiempos antiguos, solo seres de linaje superior —semidioses, heraldos divinos y antiguos soberanos dracónicos— han logrado reclamarlo tras superar una serie de ritos y pruebas que ponen en riesgo cuerpo, mente y espíritu.
+</p>
+
+<p>
+Contra toda expectativa, <strong>Godwyn</strong>, un humano sin linaje divino reconocido, superó dichas pruebas y se sentó en el Trono. Las crónicas difieren en los detalles: algunas describen el evento como imposible; otras lo omiten por completo. Ninguna explica cómo un mortal logró aquello que otros no.
+</p>
+
+<p>
+Desde su ascenso, Godwyn gobierna con autoridad absoluta sobre las Tierras Intermedias. Sus decretos no requieren consenso, y el Círculo existe para ejecutar su voluntad, no para cuestionarla. Aun así, su reinado ha sido recordado más por la contención de grandes catástrofes que por conquistas abiertas.
+</p>
+
+<p>
+En los últimos meses, durante la Era del Ocaso, Godwyn ha dejado de aparecer en público. El Trono permanece ocupado, pero no hay audiencias, proclamaciones ni castigos. El silencio se ha vuelto inquietante, y su ausencia ha dado lugar a rumores de enfermedad, retiro forzado o algo peor.
+</p>
+
+<p>
+Que un mortal haya reclamado el Trono ya fue considerado una anomalía histórica. Que ahora desaparezca mientras el Árbol Áureo se marchita ha convertido su figura en el centro de la intriga, el temor y la especulación en todas las Tierras Intermedias.
+</p>
+`
+}
+
+        ]
+      },
+
+      /* ✅ NUEVA CATEGORÍA: TRADICIONES (esto es lo que faltaba) */
+      {
+        id: "tradiciones",
+        title: "Tradiciones",
+        desc: "Costumbres, rituales y prácticas culturales que la gente conoce (o escucha en rumores fiables).",
+        items: [
+          {
+            id: "vigilia-del-arbol",
+            name: "La Muerte",
+            synopsis: "En las Tierras Intermedias la muerte es algo sagrado, y por lo tanto, el control de todo lo relacionado a ella tambien lo es.",
+            loreHtml: `
+<p>
+Desde el descubrimiento de la necesidad de alimentacion del Arbol Aureo, se decreto como ley no escrita la santificacion de la muerte. Eventualmente, con la llegada del Orden Dorado y su regencia sobre las Tierras Intermedias, se oficializo la Muerte Sagrada, prohibiendo a todo miembro no oficial del Cuerpo de Cuidadores la manipulacion de cuerpos y muertos. Como consecuencia de esto tambien se prohibio la Nigromancia, la cual se volvio una magia enseñada en los callejones de la misma Capital.
+</p>
+`
+          },
+          {
+            id: "señor-circulo",
+            name: "Ascenso como Señor del Circulo",
+            synopsis: "El Trono Aureo solo es ocupado por los seres dignos de poder cargar con el peso de gobernar la enteridad de las Tierras Intermedias, lo cual requiere un arduo proceso que no muchos candidatos logran sobrepasar.",
+            loreHtml: `
+<p>
+Segun cuenta la leyenda que cuentan aquellos que osan soñar con el Trono Aureo, para poder ascender al puesto del Señor del Circulo se requieren 3 virtudes; valentia, temperanza y determinacion. Sin ellas, aquel que busca ascender a la cima de las Tierras Intermedias jamas podra siquiera llegar al Arbol Aureo. <br> Ahora, el hecho en si de 'ascender' al puesto es mas desconocido de lo que se cree. Lo que se sabe es que todos los Señores del Circulo han peleado entre si al menos una vez (por ej. Godwyn peleo con el anterior Señor del Circulo, Morgott, y lo vencio), y que ademas poseyeron en algun momento un gran poder politico. Godwyn, por ejemplo, era el heredero a la Casa Lannister, pero fue exiliado luego de una pelea interna. Aun asi, seguia poseyendo el poder politico que conlleva ser el Señor del Circulo.
+</p>
+`
+          },
+
+          {
+            id: "vcarnaval",
+            name: "El Festival de las Espadas",
+            synopsis: "Cada 100 lunas, los mas feroces y brutales campeones de las Tierras Intermedias se reunen para medir sus fuerzas.",
+            loreHtml: `
+<p>
+Cuando se sostiene el Festival, los 100 mas fuertes campeones provenientes de cualquier lugar de las Tierras Intermedias son puestos a prueba entre si. Su fuerza es medida entre ellos, y el ultimo en quedar en pie tiene el honor de pelear contra Radahn, el Azote de las Estrellas.
+</p>
+`
+          },
+        ]
+      }
+
+    ]
+  };
+
+  const byId = (id) => document.getElementById(id);
+
+  const viewHub = byId("viewHub");
+  const viewCategory = byId("viewCategory");
+  const viewDetail = byId("viewDetail");
+
+  const topbar = byId("topbar");
+  const crumbs = byId("crumbs");
+  const btnBackCategory = byId("btnBackCategory");
+
+  const catTitle = byId("catTitle");
+  const catDesc = byId("catDesc");
+  const catList = byId("catList");
+
+  const detailTitle = byId("detailTitle");
+  const detailSub = byId("detailSub");
+  const detailBody = byId("detailBody");
+
+  function hideAllViews(){
+    viewHub.style.display = "none";
+    viewCategory.style.display = "none";
+    viewDetail.style.display = "none";
+  }
+
+  function setTopbar(show, crumbText, showBackCategory, backCategoryHash){
+    topbar.style.display = show ? "flex" : "none";
+    crumbs.textContent = crumbText || "Historia";
+    btnBackCategory.style.display = showBackCategory ? "inline-block" : "none";
+    if (showBackCategory && backCategoryHash) btnBackCategory.href = "historia.html#" + backCategoryHash;
+  }
+
+  function findCategory(catId){
+    return DATA.categories.find(c => c.id === catId) || null;
+  }
+
+  function findItem(itemId){
+    for (const c of DATA.categories){
+      const it = c.items.find(x => x.id === itemId);
+      if (it) return { category: c, item: it };
+    }
+    return null;
+  }
+
+  function renderCategory(cat){
+    catTitle.textContent = cat.title;
+    catDesc.textContent = cat.desc;
+
+    catList.innerHTML = "";
+    cat.items.forEach(it => {
+      const row = document.createElement("div");
+      row.className = "item";
+      row.innerHTML = `
+        <div class="txt">
+          <h3>${it.name}</h3>
+          <p>${it.synopsis}</p>
+        </div>
+        <div class="go">
+          <a class="btn" href="historia.html#${it.id}">Ver detalle</a>
+        </div>
+      `;
+      catList.appendChild(row);
+    });
+  }
+
+  function renderDetail(cat, it){
+    detailTitle.textContent = it.name;
+    detailSub.textContent = cat.title + " — Conocimiento público (sin spoilers)";
+    detailBody.innerHTML = it.loreHtml;
+  }
+
+  function applyRoute(){
+    const hash = location.hash.replace("#","").trim();
+    hideAllViews();
+
+    if (!hash){
+      viewHub.style.display = "block";
+      setTopbar(false);
+      return;
+    }
+
+    const cat = findCategory(hash);
+    if (cat){
+      viewCategory.style.display = "block";
+      renderCategory(cat);
+      setTopbar(true, "Historia → " + cat.title, false);
+      return;
+    }
+
+    const found = findItem(hash);
+    if (found){
+      viewDetail.style.display = "block";
+      renderDetail(found.category, found.item);
+      setTopbar(true, "Historia → " + found.category.title + " → " + found.item.name, true, found.category.id);
+      return;
+    }
+
+    history.replaceState(null, "", location.pathname);
+    viewHub.style.display = "block";
+    setTopbar(false);
+  }
+
+  document.addEventListener("DOMContentLoaded", applyRoute);
+  window.addEventListener("hashchange", applyRoute);
+})();
+</script>
+
+</body>
+</html>

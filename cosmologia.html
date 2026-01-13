@@ -1,0 +1,699 @@
+<!-- cosmologia.html (FULL REPLACE) -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cosmología</title>
+
+  <style>
+    :root{
+      --bg:#0e0e11; --panel:#16161d; --accent:#c9a24d;
+      --text:#e6e6eb; --muted:#9a9aa5; --border:#2a2a36;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",system-ui,sans-serif;}
+    html{scroll-behavior:smooth;}
+    body{background:radial-gradient(circle at top,#1b1b23,var(--bg));color:var(--text);min-height:100vh;}
+
+    header{
+      padding:18px 40px;border-bottom:1px solid #24242d;
+      display:flex;justify-content:space-between;align-items:center;
+      position:sticky;top:0;background:rgba(14,14,17,.85);
+      backdrop-filter:blur(8px);z-index:50;
+    }
+    header h1{font-size:1.2rem;letter-spacing:.4px;}
+    nav{display:flex;gap:22px;align-items:center;}
+    .nav-item{position:relative;}
+    .nav-item>a{color:var(--text);text-decoration:none;font-weight:600;font-size:.95rem;padding:10px 8px;display:inline-block;}
+    .nav-item>a:hover{color:var(--accent);}
+
+    .dropdown{
+      position:absolute;top:120%;left:0;background:var(--panel);
+      border:1px solid var(--border);border-radius:10px;min-width:230px;
+      opacity:0;pointer-events:none;transform:translateY(-6px);
+      transition:.18s ease;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:10;
+    }
+    .dropdown a{
+      display:block;padding:12px 14px;text-decoration:none;color:var(--text);font-size:.93rem;
+      border-bottom:1px solid rgba(42,42,54,.5);
+    }
+    .dropdown a:last-child{border-bottom:none;}
+    .dropdown a:hover{background:#20202a;color:var(--accent);}
+    .nav-item:hover .dropdown{opacity:1;pointer-events:auto;transform:none;}
+
+    main{padding:48px 40px;max-width:1050px;margin:auto;}
+
+    .topbar{
+      display:none;margin:0 0 16px 0;border:1px solid var(--border);
+      background:rgba(22,22,29,.55);border-radius:14px;padding:12px 14px;
+      align-items:center;justify-content:space-between;gap:10px;
+    }
+    .topbar .left{color:var(--muted);font-size:.92rem;line-height:1.4;}
+    .topbar .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
+    .btn{
+      text-decoration:none;color:var(--text);border:1px solid rgba(42,42,54,.9);
+      background:rgba(14,14,17,.55);padding:8px 10px;border-radius:12px;
+      font-size:.9rem;font-weight:600;white-space:nowrap;
+    }
+    .btn:hover{border-color:rgba(201,162,77,.55);color:var(--accent);}
+
+    .view{display:none;}
+
+    .hub{
+      border:1px solid var(--border);
+      background:linear-gradient(145deg,#1b1b26,#121218);
+      border-radius:18px;padding:26px;
+    }
+    .hub h2{color:var(--accent);margin-bottom:10px;font-size:1.8rem;}
+    .hub p{color:var(--muted);line-height:1.65;max-width:900px;}
+
+    .grid{margin-top:16px;display:grid;grid-template-columns:repeat(12,1fr);gap:14px;}
+    .card{
+      grid-column:span 6;border:1px solid var(--border);background:rgba(22,22,29,.8);
+      border-radius:14px;padding:16px;text-decoration:none;color:var(--text);
+      transition:transform .15s ease,border-color .15s ease;
+    }
+    .card:hover{border-color:rgba(201,162,77,.55);transform:translateY(-1px);}
+    .card h3{margin-bottom:6px;font-size:1.05rem;}
+    .card p{color:var(--muted);line-height:1.55;font-size:.95rem;}
+
+    .category{
+      border:1px solid var(--border);background:rgba(22,22,29,.6);
+      border-radius:16px;padding:20px;
+    }
+    .category h2{color:var(--accent);margin-bottom:6px;font-size:1.35rem;}
+    .category .desc{color:var(--muted);line-height:1.65;margin-top:6px;}
+
+    .item{
+      margin-top:14px;border-top:1px solid rgba(42,42,54,.6);
+      padding-top:14px;display:flex;gap:14px;align-items:flex-start;justify-content:space-between;
+    }
+    .item:first-of-type{border-top:none;padding-top:0;}
+    .item .txt{max-width:820px;}
+    .item h3{margin-bottom:6px;font-size:1.1rem;}
+    .item p{color:var(--muted);line-height:1.65;}
+    .item .go{flex:0 0 auto;align-self:center;}
+
+    .detail{
+      border:1px solid var(--border);background:rgba(22,22,29,.6);
+      border-radius:16px;padding:22px;
+    }
+    .detail h2{color:var(--accent);font-size:1.55rem;margin-bottom:8px;}
+    .detail .sub{color:var(--muted);line-height:1.65;margin-bottom:14px;}
+    .detail .body{color:var(--text);line-height:1.75;}
+    .detail .body p{margin:10px 0;color:var(--muted);}
+    .detail .body h3{margin-top:18px;margin-bottom:8px;color:var(--text);font-size:1.05rem;}
+
+    @media (max-width:900px){
+      header{padding:16px 18px;}
+      main{padding:34px 18px;}
+      .card{grid-column:span 12;}
+      nav{gap:10px;}
+      .nav-item>a{padding:10px 6px;}
+      .item{flex-direction:column;align-items:stretch;}
+      .item .go{align-self:flex-start;}
+    }
+
+    /* --- Global Search (Header) --- */
+header{gap:18px;}
+.brand{display:flex;align-items:center;gap:14px;min-width:240px;}
+.searchbar{
+  display:flex;align-items:center;gap:10px;
+  border:1px solid rgba(42,42,54,.9);
+  background:rgba(14,14,17,.45);
+  border-radius:14px;padding:8px 10px;
+  min-width:320px;max-width:520px;flex:1;
+}
+.searchbar input{
+  width:100%;border:none;outline:none;background:transparent;color:var(--text);
+  font-size:.95rem;
+}
+.searchbar input::placeholder{color:rgba(154,154,165,.85);}
+.searchbar .k{
+  color:rgba(154,154,165,.85);
+  font-size:.82rem;border:1px solid rgba(42,42,54,.8);
+  padding:4px 8px;border-radius:999px;white-space:nowrap;
+}
+@media (max-width:900px){
+  .brand{min-width:auto;}
+  .searchbar{min-width:0;max-width:none;}
+}
+
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Crónicas del Mundo</h1>
+
+    <form class="searchbar" action="search.html" method="GET" role="search" title="Buscar en todo el sitio">
+      <input name="q" type="search" placeholder='Buscar… (ej: Stormveil, "Guerra de los Dragones")' autocomplete="off" />
+      <span class="k">Enter</span>
+    </form>
+  </div>
+
+  <nav>
+    <div class="nav-item"><a href="index.html">Inicio</a></div>
+
+    <div class="nav-item">
+      <a href="organizaciones.html">Organizaciones</a>
+      <div class="dropdown">
+        <a href="organizaciones.html#ordenes-militares">Órdenes Militares</a>
+        <a href="organizaciones.html#casas-nobles">Casas Nobles</a>
+        <a href="organizaciones.html#gremios">Gremios</a>
+        <a href="organizaciones.html#cultos">Otros</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="naciones.html">Naciones</a>
+      <div class="dropdown">
+        <a href="naciones.html#reinos-humanos">Reinos Mortales</a>
+        <a href="naciones.html#dominios-elficos">Puntos de Interes</a>
+        <a href="naciones.html#territorios-salvajes">Regiones</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="historia.html">Historia</a>
+      <div class="dropdown">
+        <a href="historia.html#eras">Eras</a>
+        <a href="historia.html#guerras">Guerras Importantes</a>
+        <a href="historia.html#reciente">Eventos Recientes</a>
+        <a href="historia.html#personas">Seres Relevantes</a>
+        <a href="historia.html#tradiciones">Tradiciones</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="cosmologia.html">Cosmología</a>
+      <div class="dropdown">
+        <a href="cosmologia.html#dioses">Elegidos</a>
+        <a href="cosmologia.html#magia">Magia</a>
+      </div>
+    </div>
+
+    <div class="nav-item"><a href="mapamundi.html">Mapamundi</a></div>
+  </nav>
+</header>
+
+
+<main>
+  <div class="topbar" id="topbar">
+    <div class="left" id="crumbs">Cosmología</div>
+    <div class="actions">
+      <a class="btn" href="cosmologia.html" id="btnHub">Volver a Cosmología</a>
+      <a class="btn" href="cosmologia.html#dioses" id="btnBackCategory" style="display:none;">Volver a la categoría</a>
+    </div>
+  </div>
+
+  <section class="view" id="viewHub">
+    <div class="hub">
+      <h2>Cosmología</h2>
+      <p>
+        Bases del mundo: dioses, planos y magia. Todo escrito sin spoilers.
+      </p>
+
+      <div class="grid">
+        <a class="card" href="cosmologia.html#dioses">
+          <h3>Dioses</h3>
+          <p>Panteón público, dominios y culto común.</p>
+        </a>
+        <a class="card" href="cosmologia.html#magia">
+          <h3>Magia</h3>
+          <p>Reglas del mundo: fuentes, límites y consecuencias visibles.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="viewCategory">
+    <div class="category">
+      <h2 id="catTitle">Categoría</h2>
+      <p class="desc" id="catDesc"></p>
+      <div id="catList"></div>
+    </div>
+  </section>
+
+  <section class="view" id="viewDetail">
+    <div class="detail">
+      <h2 id="detailTitle">Título</h2>
+      <div class="sub" id="detailSub"></div>
+      <div class="body" id="detailBody"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const DATA = {
+    categories: [
+      {
+        id: "dioses",
+        title: "Elegidos",
+        desc: "Panteón público y culto: lo que se enseña o se reza abiertamente.",
+        items: [
+          {
+  id: "dios-thestrosius",
+  name: "Thestrosius, el Puño Dorado",
+  synopsis: "Elegido asociado al sacrificio físico, la carga de los muertos y la fuerza al servicio de la Luz.",
+  loreHtml: `
+<p>
+Thestrosius era descrito como un goliath de proporciones colosales, visto a diario cargando cuerpos desde las puertas de Leyndell hasta los pies del Árbol Áureo. Para el pueblo, encarnaba la idea de que incluso el peso de la muerte podía ser soportado con devoción.
+</p>
+
+<p>
+Fue visto por última vez atravesando Kuttenberg, rumbo a las montañas heladas de Jotunheim. Desde entonces, ningún cuerpo ha vuelto a ser trasladado por su mano.
+</p>
+
+<h3>Clero y culto</h3>
+<p>
+Su culto es austero. Sacerdotes y penitentes realizan procesiones cargando pesos simbólicos y ofrendas funerarias. Es venerado por sepultureros, cargadores y soldados de infantería.
+</p>
+`
+},
+
+{
+  id: "diosa-haleia",
+  name: "Haleia, la Campeona Áurea",
+  synopsis: "Elegida de la vigilancia, la defensa del Árbol y el honor marcial.",
+  loreHtml: `
+<p>
+Haleia era una figura imponente, reconocible por su armadura élfica de adamantina y el espadón que jamás abandonaba su espalda. Custodiaba la entrada al Árbol Áureo, símbolo viviente de que la Luz también sabía empuñar acero.
+</p>
+
+<p>
+Desapareció sin aviso, siendo vista por última vez marchando hacia Caelid, cerca del lugar donde más tarde sería cavado el Pozo.
+</p>
+
+<h3>Clero y culto</h3>
+<p>
+Su culto es seguido por caballeros, guardias y duelistas. No levantan templos, sino estandartes. Se honra su nombre antes de batallas defensivas.
+</p>
+`
+},
+
+{
+  id: "diosa-ayabis",
+  name: "Ayabis, la Jardinera del Árbol",
+  synopsis: "Elegida del crecimiento, el cuidado del Árbol y la armonía vital.",
+  loreHtml: `
+<p>
+Ayabis mantenía el Árbol Áureo mediante magia druídica, cuidando las enredaderas que sostenían los cuerpos divinos del Campo Dorado. Su presencia aseguraba que la divinidad fluyera sin corromperse.
+</p>
+
+<p>
+Tras su desaparición, las raíces comenzaron a ennegrecer. Se dice que siguió ese rastro hasta las costas de Liurnia, donde fue vista por última vez antes de internarse en el mar.
+</p>
+
+<h3>Clero y culto</h3>
+<p>
+Sus seguidores son jardineros sagrados, herbolarios y druidas. Cuidan huertos rituales y creen que la podredumbre es señal de abandono, no de castigo.
+</p>
+`
+},
+
+{
+  id: "dios-nazaru",
+  name: "Nazaru, el Domador de Alados",
+  synopsis: "Elegido del dominio sobre las bestias aladas y la guerra contra los Dragones.",
+  loreHtml: `
+<p>
+Nazaru fue el único mortal conocido capaz de domar a una criatura de la Legión Dracónida. Junto a su compañero Trassax, combatía amenazas mayores y llevaba los restos de los vencidos al Árbol Áureo.
+</p>
+
+<p>
+Ambos desaparecieron al internarse en las nubes tempestuosas de los Cielos, donde fueron vistos por última vez.
+</p>
+
+<h3>Clero y culto</h3>
+<p>
+Su culto es reducido y marcial. Lo siguen cazadores de bestias, jinetes y veteranos de la guerra dracónica. Creen que dominar no es someter, sino sobrevivir.
+</p>
+`
+},
+
+{
+  id: "dios-maestow",
+  name: "Maestow, el Sostén de lo Arcano",
+  synopsis: "Elegido de la estabilidad mágica y guardián de los velos arcanos.",
+  loreHtml: `
+<p>
+Maestow custodiaba las corrientes mágicas del Campo Dorado y mantenía la barrera que impedía el paso no autorizado. Aunque desapareció, su hechicería permanece intacta, sin signos de debilitamiento.
+</p>
+
+<p>
+Rumores lo sitúan en Glynnmire antes de su caída, aunque nada ha sido confirmado.
+</p>
+
+<h3>Clero y culto</h3>
+<p>
+Respetado por magos y académicos. Sus clérigos actúan como mediadores mágicos y guardianes de rituales. No enseñan conjuros, sino límites.
+</p>
+`
+},
+
+{
+  id: "dios-maestow",
+  name: "Maestow, el Sostén de lo Arcano",
+  synopsis: "Elegido de la estabilidad mágica y guardián de los velos arcanos.",
+  loreHtml: `
+<p>
+Maestow custodiaba las corrientes mágicas del Campo Dorado y mantenía la barrera que impedía el paso no autorizado. Aunque desapareció, su hechicería permanece intacta, sin signos de debilitamiento.
+</p>
+
+<p>
+Rumores lo sitúan en Glynnmire antes de su caída, aunque nada ha sido confirmado.
+</p>
+
+<h3>Clero y culto</h3>
+<p>
+Respetado por magos y académicos. Sus clérigos actúan como mediadores mágicos y guardianes de rituales. No enseñan conjuros, sino límites.
+</p>
+`
+},
+
+{
+  id: "dios-djesamu",
+  name: "Djesamu, la Voz del Juramento",
+  synopsis: "Elegido de los pactos, promesas y juramentos sagrados.",
+  loreHtml: `
+<p>
+Djesamu custodiaba la entrada al Campo Dorado junto a Haleia. Juró devoción absoluta a la Luz del Árbol Áureo, y ese juramento parece haberlo condenado.
+</p>
+
+<p>
+Hoy permanece inmóvil en su puesto, sin reaccionar al paso del tiempo, como una estatua viviente. Para muchos, aún cumple su deber.
+</p>
+
+<h3>Clero y culto</h3>
+<p>
+Sus fieles son jueces, notarios sagrados y mediadores. Creen que un juramento verdadero trasciende la vida misma.
+</p>
+`
+},
+
+{
+  id: "dios-raineus",
+  name: "Raineus, el Gran Clérigo",
+  synopsis: "Elegido de la liturgia, los ritos y la canalización directa de la Luz Áurea.",
+  loreHtml: `
+<p>
+Raineus fue el pilar espiritual del Orden Dorado y la figura central de la <strong>Iglesia de la Luz Áurea</strong>. Desde la Capilla del Capitolio en Leyndell, guiaba a clérigos y paladines en los ritos que permitían canalizar la Luz del Árbol, no como milagro espontáneo, sino como disciplina sagrada.
+</p>
+
+<p>
+A diferencia de otros Elegidos, Raineus rara vez abandonaba la ciudad. Su poder residía en la palabra ritual, en la correcta entonación, en el gesto preciso. Se decía que un rito mal pronunciado podía marchitar en lugar de sanar.
+</p>
+
+<p>
+Fue visto por última vez dentro de la Capilla del Capitolio, poco antes de su cierre definitivo. Su desaparición jamás fue investigada a fondo, y desde entonces, los rituales del Orden Dorado han perdido consistencia y fuerza.
+</p>
+
+<h3>Clero y culto</h3>
+<p>
+Su culto estructura la jerarquía eclesiástica del Orden Dorado. Sus sacerdotes son liturgistas, exorcistas y guardianes de dogma. Enseñan que la fe sin forma es caos, y que la Luz exige orden.
+</p>
+`
+},
+
+{
+  id: "dios-cario",
+  name: "Cario, el Pilar de la Fe",
+  synopsis: "Elegido de la ortodoxia, la represión religiosa y la guerra santa.",
+  loreHtml: `
+<p>
+Cario fue la manifestación armada de la fe del Árbol Áureo. Donde Raineus enseñaba, Cario imponía. Portador de un bastón sagrado y una fe inquebrantable, lideró purgas contra cultos considerados heréticos, especialmente aquellos ligados a la <strong>Llama Primordial</strong>.
+</p>
+
+<p>
+Creía que la fe debía sostenerse incluso a través de la violencia, pues una Luz cuestionada era una Luz debilitada. Sus campañas dejaron regiones enteras marcadas por hogueras rituales y juramentos forzados.
+</p>
+
+<p>
+Fue visto por última vez en un enfrentamiento a gran escala en Caelid. Tras la batalla, el campo quedó cubierto de cadáveres calcinados, pero Cario había desaparecido. Su bastón permanece incrustado en la roca rojiza, aún irradiando un calor antinatural.
+</p>
+
+<h3>Clero y culto</h3>
+<p>
+Sus seguidores son inquisidores, cruzados y ejecutores del Orden. No buscan conversión, sino obediencia. Para ellos, la fe no es elección, sino deber.
+</p>
+`
+}
+        ]
+      },
+      {
+        id: "magia",
+        title: "Magia",
+        desc: "Fuentes, límites y efectos visibles de la magia en el mundo.",
+        items: [
+
+        {
+  id: "magia-leyes-del-arte",
+  name: "Leyes del Arte",
+  synopsis: "Principios que rigen toda práctica mágica aceptada en las Tierras Intermedias.",
+  loreHtml: `
+<p>
+Las Leyes del Arte enseñan que la magia no se crea, sino que se <em>canaliza</em>. Toda hechicería es el resultado de manipular fuerzas preexistentes: la Luz del Árbol, las corrientes arcanas del mundo o los residuos dejados por lo divino. Ningún conjuro es gratuito; todo acto mágico exige intención, forma y costo.
+</p>
+
+<p>
+Las academias coinciden en un principio fundamental: la magia que respeta el flujo natural del mundo es estable; aquella que intenta forzarlo o imitar lo divino está condenada a la corrupción.
+</p>
+`
+},
+
+          {
+  id: "magia-abjuracion",
+  name: "Abjuración",
+  synopsis: "La magia de la contención, la protección y el rechazo.",
+  loreHtml: `
+<p>
+La Abjuración se dedica a negar, disipar o resistir fuerzas externas. Es la escuela preferida por guardianes, clérigos y defensores de templos. Se considera una forma de magia responsable, pues no altera el mundo, sino que lo preserva.
+</p>
+`
+},
+
+{
+  id: "magia-conjuracion",
+  name: "Conjuración",
+  synopsis: "El arte de traer aquello que no está presente.",
+  loreHtml: `
+<p>
+La Conjuración permite invocar criaturas, objetos o energías desde otros planos o lugares. Aunque ampliamente practicada, está sujeta a regulaciones estrictas, pues una invocación mal sellada puede traer horrores no deseados.
+</p>
+`
+},
+
+{
+  id: "magia-divinacion",
+  name: "Divinación",
+  synopsis: "La observación de lo oculto, lo distante y lo posible.",
+  loreHtml: `
+<p>
+La Divinación busca revelar verdades que ya existen: visiones, presagios y ecos del pasado. No predice el futuro con certeza, lo que la hace confiable pero frustrante. Muchos reyes la consultan; pocos la entienden.
+</p>
+`
+},
+
+{
+  id: "magia-encantamiento",
+  name: "Encantamiento",
+  synopsis: "La influencia directa sobre la mente y la voluntad.",
+  loreHtml: `
+<p>
+Considerada peligrosa pero legal, el Encantamiento altera emociones, recuerdos y decisiones. Su uso indebido está penado en muchas regiones, aunque se sabe que nobles y diplomáticos la emplean en secreto.
+</p>
+`
+},
+
+{
+  id: "magia-evocacion",
+  name: "Evocación",
+  synopsis: "La manifestación directa del poder destructivo.",
+  loreHtml: `
+<p>
+La Evocación canaliza energía pura en forma de fuego, relámpagos y fuerza bruta. Es la escuela más visible y temida, ampliamente usada en guerras. Para muchos, es la prueba de que la magia puede ser un arma.
+</p>
+`
+},
+
+{
+  id: "magia-ilusion",
+  name: "Ilusión",
+  synopsis: "La manipulación de los sentidos y la percepción.",
+  loreHtml: `
+<p>
+La Ilusión no crea realidades nuevas, sino mentiras convincentes. Espías, artistas y asesinos la prefieren. Aunque rara vez letal, ha provocado guerras por errores de percepción.
+</p>
+`
+},
+
+{
+  id: "magia-transmutacion",
+  name: "Transmutación",
+  synopsis: "La alteración temporal o permanente de la materia.",
+  loreHtml: `
+<p>
+La Transmutación modifica lo que ya existe: cuerpos, metales, estructuras. Es altamente regulada, pues los errores suelen ser irreversibles. Muchos alquimistas comenzaron como transmutadores fallidos.
+</p>
+`
+},
+
+{
+  id: "magia-nigromancia",
+  name: "Nigromancia",
+  synopsis: "La magia prohibida que intenta forzar el tránsito de la Luz.",
+  loreHtml: `
+<p>
+La Nigromancia no controla la muerte, sino que manipula lo que queda cuando la Luz se va. Prohibida por el Orden Dorado, hoy se practica abiertamente en regiones desesperadas. Sus resultados son inestables y casi siempre corruptos.
+</p>
+`
+},
+
+{
+  id: "magia-runica",
+  name: "Magia Rúnica",
+  synopsis: "Antiguos símbolos grabados que fijan el poder en la materia.",
+  loreHtml: `
+<p>
+Practicada en Jotunheim, la magia rúnica no se lanza: se inscribe. Sus efectos son lentos pero duraderos. Pocos forasteros han visto una runa auténtica sin perder algo a cambio.
+</p>
+`
+},
+{
+  id: "magia-alquimia",
+  name: "Alquimia",
+  synopsis: "La ciencia práctica de la transformación y el comercio mágico.",
+  loreHtml: `
+<p>
+Común en Bohemia, la alquimia combina transmutación, ritual y conocimiento empírico. No es considerada arte elevado, pero sostiene economías enteras mediante pociones, explosivos y catalizadores.
+</p>
+`
+},
+{
+  id: "magia-caotica",
+  name: "Magia del Caos",
+  synopsis: "Un supuesto arte sin leyes ni forma reconocible.",
+  loreHtml: `
+<p>
+Existen rumores de una magia que no responde a las Leyes del Arte, ni a la Luz, ni a los planos conocidos. No hay pruebas concluyentes de su existencia. Las academias la descartan como superstición.
+</p>
+`
+},
+
+
+        ]
+      }
+    ]
+  };
+
+  const byId = (id) => document.getElementById(id);
+
+  const viewHub = byId("viewHub");
+  const viewCategory = byId("viewCategory");
+  const viewDetail = byId("viewDetail");
+
+  const topbar = byId("topbar");
+  const crumbs = byId("crumbs");
+  const btnBackCategory = byId("btnBackCategory");
+
+  const catTitle = byId("catTitle");
+  const catDesc = byId("catDesc");
+  const catList = byId("catList");
+
+  const detailTitle = byId("detailTitle");
+  const detailSub = byId("detailSub");
+  const detailBody = byId("detailBody");
+
+  function hideAllViews(){
+    viewHub.style.display = "none";
+    viewCategory.style.display = "none";
+    viewDetail.style.display = "none";
+  }
+
+  function setTopbar(show, crumbText, showBackCategory, backCategoryHash){
+    topbar.style.display = show ? "flex" : "none";
+    crumbs.textContent = crumbText || "Cosmología";
+    btnBackCategory.style.display = showBackCategory ? "inline-block" : "none";
+    if (showBackCategory && backCategoryHash) btnBackCategory.href = "cosmologia.html#" + backCategoryHash;
+  }
+
+  function findCategory(catId){
+    return DATA.categories.find(c => c.id === catId) || null;
+  }
+
+  function findItem(itemId){
+    for (const c of DATA.categories){
+      const it = c.items.find(x => x.id === itemId);
+      if (it) return { category: c, item: it };
+    }
+    return null;
+  }
+
+  function renderCategory(cat){
+    catTitle.textContent = cat.title;
+    catDesc.textContent = cat.desc;
+
+    catList.innerHTML = "";
+    cat.items.forEach(it => {
+      const row = document.createElement("div");
+      row.className = "item";
+      row.innerHTML = `
+        <div class="txt">
+          <h3>${it.name}</h3>
+          <p>${it.synopsis}</p>
+        </div>
+        <div class="go">
+          <a class="btn" href="cosmologia.html#${it.id}">Ver detalle</a>
+        </div>
+      `;
+      catList.appendChild(row);
+    });
+  }
+
+  function renderDetail(cat, it){
+    detailTitle.textContent = it.name;
+    detailSub.textContent = cat.title + " — Conocimiento público (sin spoilers)";
+    detailBody.innerHTML = it.loreHtml;
+  }
+
+  function applyRoute(){
+    const hash = location.hash.replace("#","").trim();
+    hideAllViews();
+
+    if (!hash){
+      viewHub.style.display = "block";
+      setTopbar(false);
+      return;
+    }
+
+    const cat = findCategory(hash);
+    if (cat){
+      viewCategory.style.display = "block";
+      renderCategory(cat);
+      setTopbar(true, "Cosmología → " + cat.title, false);
+      return;
+    }
+
+    const found = findItem(hash);
+    if (found){
+      viewDetail.style.display = "block";
+      renderDetail(found.category, found.item);
+      setTopbar(true, "Cosmología → " + found.category.title + " → " + found.item.name, true, found.category.id);
+      return;
+    }
+
+    history.replaceState(null, "", location.pathname);
+    viewHub.style.display = "block";
+    setTopbar(false);
+  }
+
+  document.addEventListener("DOMContentLoaded", applyRoute);
+  window.addEventListener("hashchange", applyRoute);
+})();
+</script>
+
+</body>
+</html>

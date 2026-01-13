@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Organizaciones</title>
+
+  <style>
+    :root{
+      --bg:#0e0e11; --panel:#16161d; --accent:#c9a24d;
+      --text:#e6e6eb; --muted:#9a9aa5; --border:#2a2a36;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",system-ui,sans-serif;}
+    html{scroll-behavior:smooth;}
+    body{background:radial-gradient(circle at top,#1b1b23,var(--bg));color:var(--text);min-height:100vh;}
+
+    header{
+      padding:18px 40px;border-bottom:1px solid #24242d;
+      display:flex;justify-content:space-between;align-items:center;
+      position:sticky;top:0;background:rgba(14,14,17,.85);
+      backdrop-filter:blur(8px);z-index:50;
+    }
+    header h1{font-size:1.2rem;letter-spacing:.4px;}
+    nav{display:flex;gap:22px;align-items:center;}
+
+    .nav-item{position:relative;}
+    .nav-item>a{
+      color:var(--text);text-decoration:none;font-weight:600;font-size:.95rem;
+      padding:10px 8px;display:inline-block;
+    }
+    .nav-item>a:hover{color:var(--accent);}
+
+    .dropdown{
+      position:absolute;top:120%;left:0;
+      background:var(--panel);border:1px solid var(--border);
+      border-radius:10px;min-width:230px;
+      opacity:0;pointer-events:none;transform:translateY(-6px);
+      transition:.18s ease;overflow:hidden;
+      box-shadow:0 10px 30px rgba(0,0,0,.35);
+      z-index:10;
+    }
+    .dropdown a{
+      display:block;padding:12px 14px;
+      text-decoration:none;color:var(--text);font-size:.93rem;
+      border-bottom:1px solid rgba(42,42,54,.5);
+    }
+    .dropdown a:last-child{border-bottom:none;}
+    .dropdown a:hover{background:#20202a;color:var(--accent);}
+    .nav-item:hover .dropdown{opacity:1;pointer-events:auto;transform:none;}
+
+    main{padding:48px 40px;max-width:1050px;margin:auto;}
+
+    /* Barra superior contextual */
+    .topbar{
+      display:none;
+      margin:0 0 16px 0;
+      border:1px solid var(--border);
+      background:rgba(22,22,29,.55);
+      border-radius:14px;
+      padding:12px 14px;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .topbar .left{
+      color:var(--muted);
+      font-size:.92rem;
+      line-height:1.4;
+    }
+    .topbar .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
+    .btn{
+      text-decoration:none;color:var(--text);
+      border:1px solid rgba(42,42,54,.9);
+      background:rgba(14,14,17,.55);
+      padding:8px 10px;border-radius:12px;
+      font-size:.9rem;font-weight:600;
+      white-space:nowrap;
+    }
+    .btn:hover{border-color:rgba(201,162,77,.55);color:var(--accent);}
+
+    /* Vistas */
+    .view{display:none;}
+
+    /* HUB */
+    .hub{
+      border:1px solid var(--border);
+      background:linear-gradient(145deg,#1b1b26,#121218);
+      border-radius:18px;padding:26px;
+    }
+    .hub h2{color:var(--accent);margin-bottom:10px;font-size:1.8rem;}
+    .hub p{color:var(--muted);line-height:1.65;max-width:900px;}
+
+    .grid{margin-top:16px;display:grid;grid-template-columns:repeat(12,1fr);gap:14px;}
+    .card{
+      grid-column:span 6;border:1px solid var(--border);
+      background:rgba(22,22,29,.8);
+      border-radius:14px;padding:16px;
+      text-decoration:none;color:var(--text);
+      transition:transform .15s ease,border-color .15s ease;
+    }
+    .card:hover{border-color:rgba(201,162,77,.55);transform:translateY(-1px);}
+    .card h3{margin-bottom:6px;font-size:1.05rem;}
+    .card p{color:var(--muted);line-height:1.55;font-size:.95rem;}
+
+    /* LISTA DE CATEGORÍA */
+    .category{
+      border:1px solid var(--border);
+      background:rgba(22,22,29,.6);
+      border-radius:16px;padding:20px;
+    }
+    .category h2{color:var(--accent);margin-bottom:6px;font-size:1.35rem;}
+    .category .desc{color:var(--muted);line-height:1.65;margin-top:6px;}
+
+    /* Items en lista: solo sinopsis */
+    .item{
+      margin-top:14px;
+      border-top:1px solid rgba(42,42,54,.6);
+      padding-top:14px;
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      justify-content:space-between;
+    }
+    .item:first-of-type{border-top:none;padding-top:0;}
+    .item .txt{max-width:820px;}
+    .item h3{margin-bottom:6px;font-size:1.1rem;}
+    .item p{color:var(--muted);line-height:1.65;}
+    .item .go{
+      flex:0 0 auto;
+      align-self:center;
+    }
+
+    /* DETALLE */
+    .detail{
+      border:1px solid var(--border);
+      background:rgba(22,22,29,.6);
+      border-radius:16px;
+      padding:22px;
+    }
+    .detail h2{color:var(--accent);font-size:1.55rem;margin-bottom:8px;}
+    .detail .sub{color:var(--muted);line-height:1.65;margin-bottom:14px;}
+    .detail .body{color:var(--text);line-height:1.75;}
+    .detail .body p{margin:10px 0;color:var(--muted);}
+    .detail .body h3{margin-top:18px;margin-bottom:8px;color:var(--text);font-size:1.05rem;}
+
+    @media (max-width:900px){
+      header{padding:16px 18px;}
+      main{padding:34px 18px;}
+      .card{grid-column:span 12;}
+      nav{gap:10px;}
+      .nav-item>a{padding:10px 6px;}
+      .item{flex-direction:column;align-items:stretch;}
+      .item .go{align-self:flex-start;}
+    }
+
+    /* --- Global Search (Header) --- */
+header{gap:18px;}
+.brand{display:flex;align-items:center;gap:14px;min-width:240px;}
+.searchbar{
+  display:flex;align-items:center;gap:10px;
+  border:1px solid rgba(42,42,54,.9);
+  background:rgba(14,14,17,.45);
+  border-radius:14px;padding:8px 10px;
+  min-width:320px;max-width:520px;flex:1;
+}
+.searchbar input{
+  width:100%;border:none;outline:none;background:transparent;color:var(--text);
+  font-size:.95rem;
+}
+.searchbar input::placeholder{color:rgba(154,154,165,.85);}
+.searchbar .k{
+  color:rgba(154,154,165,.85);
+  font-size:.82rem;border:1px solid rgba(42,42,54,.8);
+  padding:4px 8px;border-radius:999px;white-space:nowrap;
+}
+@media (max-width:900px){
+  .brand{min-width:auto;}
+  .searchbar{min-width:0;max-width:none;}
+}
+
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Crónicas del Mundo</h1>
+
+    <form class="searchbar" action="search.html" method="GET" role="search" title="Buscar en todo el sitio">
+      <input name="q" type="search" placeholder='Buscar… (ej: Stormveil, "Guerra de los Dragones")' autocomplete="off" />
+      <span class="k">Enter</span>
+    </form>
+  </div>
+
+  <nav>
+    <div class="nav-item"><a href="index.html">Inicio</a></div>
+
+    <div class="nav-item">
+      <a href="organizaciones.html">Organizaciones</a>
+      <div class="dropdown">
+        <a href="organizaciones.html#ordenes-militares">Órdenes Militares</a>
+        <a href="organizaciones.html#casas-nobles">Casas Nobles</a>
+        <a href="organizaciones.html#gremios">Gremios</a>
+        <a href="organizaciones.html#cultos">Otros</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="naciones.html">Naciones</a>
+      <div class="dropdown">
+        <a href="naciones.html#reinos-humanos">Reinos Mortales</a>
+        <a href="naciones.html#dominios-elficos">Puntos de Interes</a>
+        <a href="naciones.html#territorios-salvajes">Regiones</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="historia.html">Historia</a>
+      <div class="dropdown">
+        <a href="historia.html#eras">Eras</a>
+        <a href="historia.html#guerras">Guerras Importantes</a>
+        <a href="historia.html#reciente">Eventos Recientes</a>
+        <a href="historia.html#personas">Seres Relevantes</a>
+        <a href="historia.html#tradiciones">Tradiciones</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="cosmologia.html">Cosmología</a>
+      <div class="dropdown">
+        <a href="cosmologia.html#dioses">Elegidos</a>
+        <a href="cosmologia.html#magia">Magia</a>
+      </div>
+    </div>
+
+    <div class="nav-item"><a href="mapamundi.html">Mapamundi</a></div>
+  </nav>
+</header>
+
+
+<main>
+
+  <!-- Barra contextual (aparece en lista/detalle) -->
+  <div class="topbar" id="topbar">
+    <div class="left" id="crumbs">Organizaciones</div>
+    <div class="actions">
+      <a class="btn" href="organizaciones.html" id="btnHub">Volver a Organizaciones</a>
+      <a class="btn" href="organizaciones.html#ordenes-militares" id="btnBackCategory" style="display:none;">Volver a la categoría</a>
+    </div>
+  </div>
+
+  <!-- VISTA 1: HUB -->
+  <section class="view" id="viewHub">
+    <div class="hub">
+      <h2>Organizaciones</h2>
+      <p>
+        Seleccioná una categoría para ver una lista (sinopsis). Desde la lista, podés abrir el detalle completo de cada entrada.
+      </p>
+
+      <div class="grid">
+        <a class="card" href="organizaciones.html#ordenes-militares">
+          <h3>Órdenes Militares</h3>
+          <p>Juramentos, fronteras, mandatos y reputación pública.</p>
+        </a>
+
+        <a class="card" href="organizaciones.html#casas-nobles">
+          <h3>Casas Nobles</h3>
+          <p>Linajes, influencias y rivalidades conocidas.</p>
+        </a>
+
+        <a class="card" href="organizaciones.html#gremios">
+          <h3>Gremios</h3>
+          <p>Comercio, oficios, tarifas y redes de favores.</p>
+        </a>
+
+        <a class="card" href="organizaciones.html#cultos">
+          <h3>Otros</h3>
+          <p>Otras facciones o organizaciones.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISTA 2: LISTA DE CATEGORÍA -->
+  <section class="view" id="viewCategory">
+    <div class="category">
+      <h2 id="catTitle">Categoría</h2>
+      <p class="desc" id="catDesc"></p>
+
+      <div id="catList"></div>
+    </div>
+  </section>
+
+  <!-- VISTA 3: DETALLE -->
+  <section class="view" id="viewDetail">
+    <div class="detail">
+      <h2 id="detailTitle">Título</h2>
+      <div class="sub" id="detailSub"></div>
+      <div class="body" id="detailBody"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  // EDITÁS ESTO Y SE ACTUALIZA TODO EL SITIO
+  const DATA = {
+    categories: [
+      {
+        id: "ordenes-militares",
+        title: "Órdenes Militares",
+        desc: "Órdenes con reconocimiento público. Aquí va lo que cualquier viajero podría saber.",
+        items: [
+          {
+            id: "org-ejercito-dorado",
+            name: "Fuerzas Armadas de Leyndell",
+            synopsis: "Ejercito que sigue las ordenes del Orden Dorado con el fin de proteger la Meseta Altus.",
+            // “Lore completo” (sin spoilers): escribí en HTML simple.
+            loreHtml: `
+              <p><b>Conocimiento público:</b> Soldados y mercenarios que protegen la Meseta Altus y los intereses del Orden Dorado.</p>
+              <h3>Reputación</h3>
+              <p>Se los considera estrictos, disciplinados y respetados por todos por su poderio militar. </p>
+              <h3>Cómo interactúan los aventureros</h3>
+              <p>Protegen a los ciudadanos del Orden Dorado y a los intereses del Circulo. </p>
+            `
+          },
+          {
+            id: "org-llama-negra",
+            name: "La Llama Negra",
+            synopsis: "Grupo de mercenarios que pelean por el mejor postor.",
+            // “Lore completo” (sin spoilers): escribí en HTML simple.
+            loreHtml: `
+              <p><b>Conocimiento público:</b> Mercenarios despiadados que matan por moneda. </p>
+              <h3>Reputación</h3>
+              <p>Despiadados, brutales y irrespetuosos. </p>
+              <h3>Cómo interactúan los aventureros</h3>
+              <p>A menos que tengan la orden o se les haya pagado, no intentaran atacarlos. </p>
+            `
+          },
+          {
+            id: "org-espada-escarlata",
+            name: "La Espada Escarlata",
+            synopsis: "Ejercito de Draconia.",
+            // “Lore completo” (sin spoilers): escribí en HTML simple.
+            loreHtml: `
+              <p><b>Conocimiento público:</b> Soldados de la exiliada Draconia. </p>
+              <h3>Reputación</h3>
+              <p>Justos y habilidosos, pero hambrientos y desesperados. </p>
+              <h3>Cómo interactúan los aventureros</h3>
+              <p>Resentimiento hacia el Orden Dorado y la Mesa Redonda. </p>
+            `
+          },
+          {
+            id: "org-espada-escarlata",
+            name: "El Juramento de Sangre",
+            synopsis: "Orden de cazadores de vampiros.",
+            // “Lore completo” (sin spoilers): escribí en HTML simple.
+            loreHtml: `
+              <p><b>Conocimiento público:</b> Grupo de cazadores de vampiros por moneda. </p>
+              <h3>Reputación</h3>
+              <p>Habilidosos, sigilosos y letales. </p>
+              <h3>Cómo interactúan los aventureros</h3>
+              <p>A menos que seas un vampiro, no les interesas. </p>
+            `
+          },
+          {
+            id: "org-lanza-neptuno",
+            name: "La Primera Linea",
+            synopsis: "Orden de cazadores de dragones.",
+            // “Lore completo” (sin spoilers): escribí en HTML simple.
+            loreHtml: `
+              <p><b>Conocimiento público:</b> Ejercito de habilidosos cazadores de dragones. </p>
+              <h3>Reputación</h3>
+              <p>Poderosos, letales y resistentes. Pocos. </p>
+              <h3>Cómo interactúan los aventureros</h3>
+              <p>A menos que seas un draconido, o una persona muy poderosa, no les interesas. </p>
+            `
+          },
+          {
+            id: "org-hilo-azul",
+            name: "El Hilo Arcano",
+            synopsis: "Asociacion protectora de Morvain y el Gremio de los Magos.",
+            // “Lore completo” (sin spoilers): escribí en HTML simple.
+            loreHtml: `
+              <p><b>Conocimiento público:</b> Formada luego de la destruccion de Glynnmire. Busca proteger a los usuarios de la magia de futuros atentados. </p>
+              <h3>Reputación</h3>
+              <p>Recluidos, solitarios pero habilidosos. </p>
+              <h3>Cómo interactúan los aventureros</h3>
+              <p>Protegen los intereses de los magos ademas de sus vidas. </p>
+            `
+          },
+          {
+            id: "org-comunion",
+            name: "La Comunion Draconida",
+            synopsis: "Secta de seguidores del Señor Dragon Placidussax.",
+            // “Lore completo” (sin spoilers): escribí en HTML simple.
+            loreHtml: `
+              <p><b>Conocimiento público:</b> Formada luego del inicio de la Guerra de los Dragones, gracias a la influencia del Señor Dragon Placidussax. </p>
+              <h3>Reputación</h3>
+              <p> Odiados por los Mortales, y cazados por la Primera Linea. </p>
+              <h3>Cómo interactúan los aventureros</h3>
+              <p>Cazan sin cesar a aquellos que buscan la Guerra contra el Señor Dragon. </p>
+            `
+          }
+        ]
+      },
+      {
+        id: "casas-nobles",
+        title: "Casas Nobles",
+        desc: "Linajes, territorios y alianzas visibles.",
+        items: [
+          {
+            id: "org-casa-ejemplo",
+            name: "Casa Kobyla",
+            synopsis: "Casa influyente de guerreros que rigen sobre Kuttenberg.",
+            loreHtml: `
+              <p>La Casa Kobyla fue una de las primeras Casas Nobles, y por lo tanto, tiene su asiento asegurado en la Mesa Redonda desde su creacion. <br> Su actual cabezal es Sir Radzig Kobyla, hijo del primer cabezal Sir Hanush Kobyla. <br> La Casa Kobyla es conocida por su constante participacion en guerras como intermediarios o comodines. La mayoria de la familia real Kobyla tiene madera de guerrero, pero sus tropas se forman mayoritariamente de mercenarios.</p>
+            `
+          },
+            {
+            id: "org-casa-liechtenstein",
+            name: "Casa Liechtenstein",
+            synopsis: "Casa principalmente mercantil que comparte el gobierno de Thyr Vale.",
+            loreHtml: `
+              <p>La Casa Liechtenstein se formo durante los primeros años de formacion de Thyr Vale junto con la llegada de los refugiados de Glynnmire. Formada principalmente por comerciantes reconocidos y influyentes diplomaticos. <br> Su actual cabezal es Charles II, heredero del Clan despues de ser adoptado por el anterior cabezal, Charles Liechtenstein. <br> La Casa Liechtenstein es conocida por su importancia para el comercio regional de Liurnia; controlan las rutas de comercio y la permanencia de los comerciantes en la zona. <br> Son participantes de la Mesa Redonda.</p>
+            `
+          },
+           {
+            id: "org-casa-lannister",
+            name: "Casa Lannister",
+            synopsis: "Casa de linaje divino que gobierna sobre el Orden Dorado.",
+            loreHtml: `
+              <p>La Casa Lannister es una de las tres participantes del Circulo debido a su linaje divino. <br> Residen en la Capital Real como sus gobernantes. <br> Son conocidos no solo por su linaje divino, si no que tambien son miembros reconocidos de el Orden Dorado, proporcionando paladines y soldados de alta calidad. </p>
+            `
+          },
+            {
+            id: "org-casa-ruthard",
+            name: "Casa Ruthard",
+            synopsis: "Casa de reconocidos aristocratas e politicos.",
+            loreHtml: `
+              <p>La Casa Ruthard es una reconocida casa pero de mala manera. Nacio en los primeros años de la nobleza, y a pesar de eso, nunca logro asegurar un asiento en la Mesa Redonda, y por esto, suelen causar problemas a las otras casas. Son conocidos por portar un gran poder militar, pero tambien politico. Residen en Thyr Vale como regentes compartidos con la casa Liechtenstein. </p>
+            `
+          },
+           {
+            id: "org-casa-targaryen",
+            name: "Casa Targaryen",
+            synopsis: "Casa de hechiceros caballerescos que gobernaban sobre Glynnmire.",
+            loreHtml: `
+              <p> La Casa Ruthard siempre fue reconocida por su poderosa magia que protegia a Glynnmire de todos los males. <br> Cuando el cabezal de la casa, Sir Aegon, fue asesinado en su propia torre, la Casa empezo a sufrir peleas internas que solo empeoraron cuando cayo Glynnmire. Ahora residen en la Academia de Morvain como invitados especiales, ademas de supervisar varias clases y ayudar en general. <br> La Casa actualmente se ve dirigida por los tres hijos de Aegon; Visenya, Rhaenys y Jaeherys. <p>
+            `
+          },
+            {
+            id: "org-casa-zizka",
+            name: "Casa Zizka",
+            synopsis: "Casa de infames magos reconocidos por sus pactos con seres mayores.",
+            loreHtml: `
+              <p> La Casa Zizka es una infame casa noble formada por los mejores brujos de la region de Limgrave. Todos sus miembros, incluidos el cabezal de la Casa, Sir Joffrey, son brujos que han hecho un pacto con una deidad antigua de la cual reciben sus poderes. Esto ha creado varios rumores sobre la misma casa, pero por su poder, se han ganado un asiento en la Mesa Redonda. Residen en el Castillo Stormveil junto con el Señor del Castillo, Godrick. <p>
+            `
+          },
+            {
+            id: "org-casa-kubyenka",
+            name: "Casa Kubyenka",
+            synopsis: "Casa de reconocidos brutales guerreros que viajan por las Tierras Intermedias.",
+            loreHtml: `
+              <p> La Casa Kubyenka, a pesar de no tener un cabezal establecido, siempre se rigio por la fuerza de sus miembros. <br> Cada seis meses, se lleva a cabo un torneo donde los miembros que quieran postularse al liderazgo de la Casa pueden participar en duelos brutales a muerte. El ganador del torneo termina siendo el Lider, o cabezal formalmente. En la actualidad, el Ch'rek (lider) es Pyke Cottingjaw. <br> Nunca se establecen en un lugar particular, pero su campamento mas reciente se encuentra en las dunas de Caelid. <p>
+            `
+          },
+            {
+            id: "org-casa-greifenwald",
+            name: "Casa Greifenwald",
+            synopsis: "Casa de herreros, magos y artificieros.",
+            loreHtml: `
+              <p> La Casa Greifenwald siempre pudo mantener su puesto en la Mesa Redonda debido a su singularidad en las Tierras Intermedias. Pocas personas pueden crear objetos magicos y forjar armas especiales como lo hacen los miembros de la Casa Greifenwald. <br> El actual cabezal, Sir Skalitz, es quien forja y provee de equipamiento a la Casa Lannister. <br> Residen en Leyndell, en su propio castillo. <p>
+            `
+          },
+            {
+            id: "org-casa-sakai",
+            name: "Casa Sakai",
+            synopsis: "Casa de guerreros de la Isla del Este.",
+            loreHtml: `
+              <p> La Casa Sakai vino de la Isla del Este, Cormanthyr, y se establecio en Leyndell como una figura importante luego de varios tratados politicos y comerciales. Asi, se ganaron un puesto dentro de los tres participantes del Circulo. <br> Su actual cabezal, el Daimyo Tokugawa, es quien comanda a sus tropas de guerreros exclusivamente de la Casa sobre las Tierras Intermedias arriba de su caballo. <br> Residen en Leyndell, junto con las otras dos casas del Circulo. <p>
+            `
+          },
+           {
+            id: "org-casa-karswald",
+            name: "Casa Karswald",
+            synopsis: "Casa de altos elfos provenientes de Cormanthyr.",
+            loreHtml: `
+              <p> La Casa Karswald, a pesar de estar alejada de las demas, sigue formando parte de la Mesa Redonda debido a su poderio militar e intereses que se alinean con las demas Casas. <br> Gobiernan sobre la Capital Elfica, Evereska, de la mano del Rey Elfico, Legolas. <p>
+            `
+          },
+          {
+            id: "org-casa-calderic",
+            name: "Casa Calderic",
+            synopsis: "Casa Vasalla de la Casa Greifenwald.",
+            loreHtml: `
+              <p> La Casa Calderic es una pequeña casa de enanos mineros y herreros que proveen a la Casa Greifenwald de materiales y equipamiento de menor calibre. Residen en las afueras de Leyndell. <p>
+            `
+          },
+            {
+            id: "org-casa-wyrden",
+            name: "Casa Wyrden",
+            synopsis: "Casa de linaje de divino que lidera la Iglesia del Arbol.",
+            loreHtml: `
+              <p> La Casa Wyrden es la tercera participante del Circulo gracias a su importancia religiosa para Leyndell. Sus clerigos se encargan de esparcir la religion de la Luz, ademas de portar esta misma magia. <br> Su cabezal, Sir Solmere, es el Arzobispo de la Iglesia del Arbol, y como tal, es casi imposible de encontrar en la ciudad. <p>
+            `
+          },
+           {
+            id: "org-casa-helmont",
+            name: "Casa Helmont",
+            synopsis: "Casa Vasalla de la Casa Wyrden.",
+            loreHtml: `
+              <p> La Casa Helmont es un casa principalmente formada por druidas del Circulo de las Estrellas que entro en un pacto de vasallaje con la Casa Wyrden luego de que Sir Solmere uniera a su hija, Daenerys, con el hijo del cabezal del Clan Helmont, Wolfram. <br> Residen en las afueras de Thyr Vale, en su propia Arboleda. <p>
+            `
+          },
+           {
+            id: "org-casa-ikeda",
+            name: "Casa Ikeda",
+            synopsis: "Casa Vasalla de la Casa Sakai.",
+            loreHtml: `
+              <p> La Casa Ikeda es una Casa Menor que entro en un pacto de vasallaje con la Casa Sakai luego de perder una guerra contra los mismos. Esta formada principalmente por brujos que se especializan tambien en el arte de la Espada. <br> Su actual cabezal es el Hatamoto Akaji. <p>
+            `
+          },
+          
+        ]
+      },
+      {
+        id: "gremios",
+        title: "Gremios",
+        desc: "Organizaciones de oficio y comercio. Tarifas, servicios y presencia en ciudades.",
+        items: [
+          {
+            id: "org-hermandad",
+            name: "La Hermandad",
+            synopsis: "Red de ladrones, criminales y asesinos que operan en Leyndell.",
+            loreHtml: `
+              <p><b>Conocimiento público:</b> La Hermandad es una gremio de criminales que opera en el inframundo de Leyndell. En las tabernas, en los sotanos, en las sombras, siempre actua la Hermandad. </p>
+              <h3>Servicios</h3>
+              <p>Asesinatos, robos, secuestros, actos criminales. </p>
+            `
+          },
+          {
+            id: "org-consorcio-azul",
+            name: "El Consorcio Azul",
+            synopsis: "Red mercantil que opera bajo el comando de la Casa Liechtenstein.",
+            loreHtml: `
+              <p><b>Conocimiento público:</b> El Consorcio Azul es la principal red mercantil que opera en las Tierras Intermedias bajo el permiso de la Casa Liechtenstein. Los cargamentos siempre portan sellos azules. </p>
+              <h3>Servicios</h3>
+              <p>Transporte de mercancias, compra y venta de productos. </p>
+            `
+          },
+          {
+            id: "org-sepulteros",
+            name: "Sepulteros Reales",
+            synopsis: "Encargados de los muertos en todas las Tierras Intermedias",
+            loreHtml: `
+              <p><b>Conocimiento público:</b> Los muertos son sagrados en las Tierras Intermedias. Por esto, la Mesa Redonda le encarga al Gremio de Sepulteros el transporte de los mismos hacia el Campo Dorado. Operan en todo el mundo, todo el tiempo. </p>
+              <h3>Servicios</h3>
+              <p>Transporte de muertos, entierro de los caidos. </p>
+            `
+          },
+          {
+            id: "org-mercenarios",
+            name: "El Escudo y la Espada",
+            synopsis: "Asociacion de mercenarios.",
+            loreHtml: `
+              <p><b>Conocimiento público:</b> El Gremio de los Mercenarios existe para organizar a los mismos y proteger sus intereses. En un mundo repleto de guerra y batallas, la contratacion de mercenarios siempre fue algo tabù. Con la creacion del gremio, se empezaron a expandir sus derechos y privilegios. </p>
+              <h3>Servicios</h3>
+              <p> Contratacion de mercenarios. </p>
+            `
+          },
+          {
+            id: "org-magos",
+            name: "Arcana",
+            synopsis: "Asociacion de magos.",
+            loreHtml: `
+              <p><b>Conocimiento público:</b> El Gremio de los Magos se creo luego de la caida de Glynnmire con el fin de proteger a los magos, hechiceros, brujos y clerigos que sufrieron el atentado contra su existencia. Fueron quienes declararon prohibida la nigromancia, y quienes buscan activamente la magia de los Elegidos. </p>
+              <h3>Servicios</h3>
+              <p> Escritura de documentos sobre magia, clases, proteccion, herramientas. </p>
+            `
+          },
+        ]
+      },
+      {
+        id: "cultos",
+        title: "Otros",
+        desc: "Otras facciones o organizaciones importantes.",
+        items: [
+          {
+            id: "org-culto-ejemplo",
+            name: "La Mesa Redonda",
+            synopsis: "Organizacion encargada de supervisar las Tierras Intermedias.",
+            loreHtml: `<p>Organizacion que sirve como jurado y ejecutor de las leyes de todas las Tierras Intermedias. <br> Las naciones, y sus Casas Nobles, se unen en la Mesa Redonda para tomar decisiones que afectarian a la totalidad de la Mesa Redonda. <br> Solo pueden participar 10 representates de las Casas Nobles, los cuales son; <br><br> • Casa Lannister <br> • Casa Kobyla <br> • Casa Liechtenstein <br> • Casa Targaryen <br> • Casa Zizka <br> • Casa Kubyenka <br> • Casa Greifenwald <br> • Casa Sakai <br> • Casa Karswald <br> • Casa Wyrden  </p>`
+          },
+          {
+            id: "org-circulo",
+            name: "El Circulo",
+            synopsis: "Circulo politico que gobierna Leyndell.",
+            loreHtml: `<p>Circulo interior conformado por las tres Casas mas poderosas de la Mesa Redonda. Son quienes gobiernan sobre Leyndell, la Capital Real, y por lo tanto, quienes influencian las decisiones de las demas casas y sus conflictos.</p>`
+          },
+          {
+            id: "org-llama",
+            name: "La Llama Primordial",
+            synopsis: "Culto que busca la destruccion del Arbol Aureo.",
+            loreHtml: `<p> Culto formado principalmente por nigromantes que buscan quemar desde la raiz al Arbol Aureo. Para esto, reemplazan la Luz de sus subditos con una fuerza vital artificial arcana llamada la Llama. Esta es requerida para el ardimiento del Arbol Aureo. </p>`
+          },
+          {
+            id: "org-gremio",
+            name: "El Velo Sombrio",
+            synopsis: "Asociacion de criminales.",
+            loreHtml: `<p> Red de criminales que coopera con la Hermandad para realizar operaciones encubiertas e ilegales atraves de las Tierras Intermedias.</p>`
+          },
+        ]
+      }
+    ]
+  };
+
+  const byId = (id) => document.getElementById(id);
+
+  const viewHub = byId("viewHub");
+  const viewCategory = byId("viewCategory");
+  const viewDetail = byId("viewDetail");
+
+  const topbar = byId("topbar");
+  const crumbs = byId("crumbs");
+  const btnBackCategory = byId("btnBackCategory");
+
+  const catTitle = byId("catTitle");
+  const catDesc = byId("catDesc");
+  const catList = byId("catList");
+
+  const detailTitle = byId("detailTitle");
+  const detailSub = byId("detailSub");
+  const detailBody = byId("detailBody");
+
+  function hideAllViews(){
+    viewHub.style.display = "none";
+    viewCategory.style.display = "none";
+    viewDetail.style.display = "none";
+  }
+
+  function setTopbar(show, crumbText, showBackCategory, backCategoryHash){
+    topbar.style.display = show ? "flex" : "none";
+    crumbs.textContent = crumbText || "Organizaciones";
+    btnBackCategory.style.display = showBackCategory ? "inline-block" : "none";
+    if (showBackCategory && backCategoryHash) btnBackCategory.href = "organizaciones.html#" + backCategoryHash;
+  }
+
+  function findCategory(catId){
+    return DATA.categories.find(c => c.id === catId) || null;
+  }
+
+  function findItem(itemId){
+    for (const c of DATA.categories){
+      const it = c.items.find(x => x.id === itemId);
+      if (it) return { category: c, item: it };
+    }
+    return null;
+  }
+
+  function renderCategory(cat){
+    catTitle.textContent = cat.title;
+    catDesc.textContent = cat.desc;
+
+    catList.innerHTML = "";
+    cat.items.forEach(it => {
+      const row = document.createElement("div");
+      row.className = "item";
+      row.innerHTML = `
+        <div class="txt">
+          <h3>${it.name}</h3>
+          <p>${it.synopsis}</p>
+        </div>
+        <div class="go">
+          <a class="btn" href="organizaciones.html#${it.id}">Ver detalle</a>
+        </div>
+      `;
+      catList.appendChild(row);
+    });
+  }
+
+  function renderDetail(cat, it){
+    detailTitle.textContent = it.name;
+    detailSub.textContent = cat.title + " — Conocimiento público";
+    detailBody.innerHTML = it.loreHtml;
+  }
+
+  function applyRoute(){
+    const hash = location.hash.replace("#","").trim();
+
+    hideAllViews();
+
+    // HUB
+    if (!hash){
+      viewHub.style.display = "block";
+      setTopbar(false);
+      return;
+    }
+
+    // ¿Es categoría?
+    const cat = findCategory(hash);
+    if (cat){
+      viewCategory.style.display = "block";
+      renderCategory(cat);
+      setTopbar(true, "Organizaciones → " + cat.title, false);
+      return;
+    }
+
+    // ¿Es item?
+    const found = findItem(hash);
+    if (found){
+      viewDetail.style.display = "block";
+      renderDetail(found.category, found.item);
+      setTopbar(true, "Organizaciones → " + found.category.title + " → " + found.item.name, true, found.category.id);
+      return;
+    }
+
+    // Hash inválido => HUB
+    history.replaceState(null, "", location.pathname);
+    viewHub.style.display = "block";
+    setTopbar(false);
+  }
+
+  document.addEventListener("DOMContentLoaded", applyRoute);
+  window.addEventListener("hashchange", applyRoute);
+})();
+</script>
+
+</body>
+</html>

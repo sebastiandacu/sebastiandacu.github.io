@@ -1,0 +1,517 @@
+<!-- naciones.html (FULL REPLACE) -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Naciones</title>
+
+  <style>
+    :root{
+      --bg:#0e0e11; --panel:#16161d; --accent:#c9a24d;
+      --text:#e6e6eb; --muted:#9a9aa5; --border:#2a2a36;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",system-ui,sans-serif;}
+    html{scroll-behavior:smooth;}
+    body{background:radial-gradient(circle at top,#1b1b23,var(--bg));color:var(--text);min-height:100vh;}
+
+    header{
+      padding:18px 40px;border-bottom:1px solid #24242d;
+      display:flex;justify-content:space-between;align-items:center;
+      position:sticky;top:0;background:rgba(14,14,17,.85);
+      backdrop-filter:blur(8px);z-index:50;
+    }
+    header h1{font-size:1.2rem;letter-spacing:.4px;}
+    nav{display:flex;gap:22px;align-items:center;}
+    .nav-item{position:relative;}
+    .nav-item>a{color:var(--text);text-decoration:none;font-weight:600;font-size:.95rem;padding:10px 8px;display:inline-block;}
+    .nav-item>a:hover{color:var(--accent);}
+
+    .dropdown{
+      position:absolute;top:120%;left:0;background:var(--panel);
+      border:1px solid var(--border);border-radius:10px;min-width:230px;
+      opacity:0;pointer-events:none;transform:translateY(-6px);
+      transition:.18s ease;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:10;
+    }
+    .dropdown a{
+      display:block;padding:12px 14px;text-decoration:none;color:var(--text);font-size:.93rem;
+      border-bottom:1px solid rgba(42,42,54,.5);
+    }
+    .dropdown a:last-child{border-bottom:none;}
+    .dropdown a:hover{background:#20202a;color:var(--accent);}
+    .nav-item:hover .dropdown{opacity:1;pointer-events:auto;transform:none;}
+
+    main{padding:48px 40px;max-width:1050px;margin:auto;}
+
+    .topbar{
+      display:none;margin:0 0 16px 0;border:1px solid var(--border);
+      background:rgba(22,22,29,.55);border-radius:14px;padding:12px 14px;
+      align-items:center;justify-content:space-between;gap:10px;
+    }
+    .topbar .left{color:var(--muted);font-size:.92rem;line-height:1.4;}
+    .topbar .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;}
+    .btn{
+      text-decoration:none;color:var(--text);border:1px solid rgba(42,42,54,.9);
+      background:rgba(14,14,17,.55);padding:8px 10px;border-radius:12px;
+      font-size:.9rem;font-weight:600;white-space:nowrap;
+    }
+    .btn:hover{border-color:rgba(201,162,77,.55);color:var(--accent);}
+
+    .view{display:none;}
+
+    .hub{
+      border:1px solid var(--border);
+      background:linear-gradient(145deg,#1b1b26,#121218);
+      border-radius:18px;padding:26px;
+    }
+    .hub h2{color:var(--accent);margin-bottom:10px;font-size:1.8rem;}
+    .hub p{color:var(--muted);line-height:1.65;max-width:900px;}
+
+    .grid{margin-top:16px;display:grid;grid-template-columns:repeat(12,1fr);gap:14px;}
+    .card{
+      grid-column:span 6;border:1px solid var(--border);background:rgba(22,22,29,.8);
+      border-radius:14px;padding:16px;text-decoration:none;color:var(--text);
+      transition:transform .15s ease,border-color .15s ease;
+    }
+    .card:hover{border-color:rgba(201,162,77,.55);transform:translateY(-1px);}
+    .card h3{margin-bottom:6px;font-size:1.05rem;}
+    .card p{color:var(--muted);line-height:1.55;font-size:.95rem;}
+
+    .category{
+      border:1px solid var(--border);background:rgba(22,22,29,.6);
+      border-radius:16px;padding:20px;
+    }
+    .category h2{color:var(--accent);margin-bottom:6px;font-size:1.35rem;}
+    .category .desc{color:var(--muted);line-height:1.65;margin-top:6px;}
+
+    .item{
+      margin-top:14px;border-top:1px solid rgba(42,42,54,.6);
+      padding-top:14px;display:flex;gap:14px;align-items:flex-start;justify-content:space-between;
+    }
+    .item:first-of-type{border-top:none;padding-top:0;}
+    .item .txt{max-width:820px;}
+    .item h3{margin-bottom:6px;font-size:1.1rem;}
+    .item p{color:var(--muted);line-height:1.65;}
+    .item .go{flex:0 0 auto;align-self:center;}
+
+    .detail{
+      border:1px solid var(--border);background:rgba(22,22,29,.6);
+      border-radius:16px;padding:22px;
+    }
+    .detail h2{color:var(--accent);font-size:1.55rem;margin-bottom:8px;}
+    .detail .sub{color:var(--muted);line-height:1.65;margin-bottom:14px;}
+    .detail .body{color:var(--text);line-height:1.75;}
+    .detail .body p{margin:10px 0;color:var(--muted);}
+    .detail .body h3{margin-top:18px;margin-bottom:8px;color:var(--text);font-size:1.05rem;}
+
+    @media (max-width:900px){
+      header{padding:16px 18px;}
+      main{padding:34px 18px;}
+      .card{grid-column:span 12;}
+      nav{gap:10px;}
+      .nav-item>a{padding:10px 6px;}
+      .item{flex-direction:column;align-items:stretch;}
+      .item .go{align-self:flex-start;}
+    }
+
+    /* --- Global Search (Header) --- */
+header{gap:18px;}
+.brand{display:flex;align-items:center;gap:14px;min-width:240px;}
+.searchbar{
+  display:flex;align-items:center;gap:10px;
+  border:1px solid rgba(42,42,54,.9);
+  background:rgba(14,14,17,.45);
+  border-radius:14px;padding:8px 10px;
+  min-width:320px;max-width:520px;flex:1;
+}
+.searchbar input{
+  width:100%;border:none;outline:none;background:transparent;color:var(--text);
+  font-size:.95rem;
+}
+.searchbar input::placeholder{color:rgba(154,154,165,.85);}
+.searchbar .k{
+  color:rgba(154,154,165,.85);
+  font-size:.82rem;border:1px solid rgba(42,42,54,.8);
+  padding:4px 8px;border-radius:999px;white-space:nowrap;
+}
+@media (max-width:900px){
+  .brand{min-width:auto;}
+  .searchbar{min-width:0;max-width:none;}
+}
+
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Crónicas del Mundo</h1>
+
+    <form class="searchbar" action="search.html" method="GET" role="search" title="Buscar en todo el sitio">
+      <input name="q" type="search" placeholder='Buscar… (ej: Stormveil, "Guerra de los Dragones")' autocomplete="off" />
+      <span class="k">Enter</span>
+    </form>
+  </div>
+
+  <nav>
+    <div class="nav-item"><a href="index.html">Inicio</a></div>
+
+    <div class="nav-item">
+      <a href="organizaciones.html">Organizaciones</a>
+      <div class="dropdown">
+        <a href="organizaciones.html#ordenes-militares">Órdenes Militares</a>
+        <a href="organizaciones.html#casas-nobles">Casas Nobles</a>
+        <a href="organizaciones.html#gremios">Gremios</a>
+        <a href="organizaciones.html#cultos">Otros</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="naciones.html">Naciones</a>
+      <div class="dropdown">
+        <a href="naciones.html#reinos-humanos">Reinos Mortales</a>
+        <a href="naciones.html#dominios-elficos">Puntos de Interes</a>
+        <a href="naciones.html#territorios-salvajes">Regiones</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="historia.html">Historia</a>
+      <div class="dropdown">
+        <a href="historia.html#eras">Eras</a>
+        <a href="historia.html#guerras">Guerras Importantes</a>
+        <a href="historia.html#reciente">Eventos Recientes</a>
+        <a href="historia.html#personas">Seres Relevantes</a>
+        <a href="historia.html#tradiciones">Tradiciones</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="cosmologia.html">Cosmología</a>
+      <div class="dropdown">
+        <a href="cosmologia.html#dioses">Elegidos</a>
+        <a href="cosmologia.html#magia">Magia</a>
+      </div>
+    </div>
+
+    <div class="nav-item"><a href="mapamundi.html">Mapamundi</a></div>
+  </nav>
+</header>
+
+
+<main>
+  <div class="topbar" id="topbar">
+    <div class="left" id="crumbs">Naciones</div>
+    <div class="actions">
+      <a class="btn" href="naciones.html" id="btnHub">Volver a Naciones</a>
+      <a class="btn" href="naciones.html#reinos-humanos" id="btnBackCategory" style="display:none;">Volver a la categoría</a>
+    </div>
+  </div>
+
+  <section class="view" id="viewHub">
+    <div class="hub">
+      <h2>Naciones</h2>
+      <p>
+        Elegí una región/categoría para ver una lista (sinopsis). Desde la lista, abrís el detalle completo.
+      </p>
+
+      <div class="grid">
+        <a class="card" href="naciones.html#reinos-humanos">
+          <h3>Reinos Mortales</h3>
+          <p>Coronas, ciudades-estado y pactos visibles.</p>
+        </a>
+        <a class="card" href="naciones.html#dominios-elficos">
+          <h3>Puntos de Interes</h3>
+          <p>Pueblos, lugares y castillos.</p>
+        </a>
+        <a class="card" href="naciones.html#territorios-salvajes">
+          <h3>Regiones</h3>
+          <p>Biomas, regiones y zonas de las Tierras Intermedias.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="viewCategory">
+    <div class="category">
+      <h2 id="catTitle">Categoría</h2>
+      <p class="desc" id="catDesc"></p>
+      <div id="catList"></div>
+    </div>
+  </section>
+
+  <section class="view" id="viewDetail">
+    <div class="detail">
+      <h2 id="detailTitle">Título</h2>
+      <div class="sub" id="detailSub"></div>
+      <div class="body" id="detailBody"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  const DATA = {
+    categories: [
+      {
+        id: "reinos-humanos",
+        title: "Reinos Mortales",
+        desc: "Información pública: gobierno, cultura, economía y relaciones exteriores conocidas.",
+        items: [
+          {
+            id: "nacion-veloria",
+            name: "El Orden Dorado",
+            synopsis: "Reino de linaje divino que supervisa la Meseta Altus, y por consecuente al Arbol Dorado.",
+            loreHtml: `
+              <p><b>Resumen:</b> El Orden Dorado es una nacion de gobierno teocratico que pone primero a aquellos de linaje divino sobre la democracia. Supervisan Leyndell, la Capital Real de las Tierras Intermedias y centro de la Mesa Redonda.</p>
+              <h3>Gobierno</h3>
+              <p>Gobierno teocratico basado en el linaje divino de las Casas Nobles del Circulo. </p>
+              <h3>Cultura</h3>
+              <p>Adoran al Arbol Aureo y a los Dioses que le dieron su semilla. </p>
+              <h3>Relaciones</h3>
+              <p>Funcionan como el nexo politico y comercial de las Tierras Intermedias. Repudian a los dragones y su gente. </p>
+            `
+          },
+          {
+            id: "nacion-draconia",
+            name: "Draconia",
+            synopsis: "Nacion expulsada de su tierra luego del comienzo de la Guerra de los Dragones.",
+            loreHtml: `
+              <p><b>Resumen:</b> Draconia siempre fue una nacion prospera y exitosa dentro del ambito comercial y politico, pero a su vez siempre fue vista como inferior debido a sus ataduras a los Dragones. A pesar de la negacion de cualquier conexion, las demas Naciones y sus Casas creian que los Draconidos mantenian un vinculo cercano con los Dragones, y por lo tanto, eran sus aliados. </p>
+              <h3>Gobierno</h3>
+              <p> Gobierno monarquico que rige sobre el pueblo de Draconia, ahora en Caelid. </p>
+              <h3>Cultura</h3>
+              <p>Adoran al Arbol Aureo a pesar de las diferencias con otras naciones. </p>
+              <h3>Relaciones</h3>
+              <p> Son odiados por las demas naciones, les guste o no, y esto imposibilita el comercio y acuerdo con reinos que no sean de Caelid. </p>
+            `
+          },
+          {
+            id: "nacion-bohemia",
+            name: "Bohemia",
+            synopsis: "Nacion que gobierna sobre la mayoria de Liurnia.",
+            loreHtml: `
+              <p><b>Resumen:</b> Bohemia surgio como la independencia del Orden Dorado por parte de las Casas Nobles que residian en Liurnia. Estas, debido a su distancia de la Capital Real, buscaron la independencia de la misma y la propia sustentacion entre la region. La Mesa Redonda vio esto como un cambio aceptable debido al posible desarrollo economico de cada Casa Noble en la region. </p>
+              <h3>Gobierno</h3>
+              <p> Gobierno republicano que llama a elecciones cada un año. Las Casas Nobles y todos sus miembros votan por el proximo Señor de la Bohemia.</p>
+              <h3>Cultura</h3>
+              <p>Adoran al Arbol Aureo, y a la Luz que este brinda. </p>
+              <h3>Relaciones</h3>
+              <p> A excepcion de las naciones de Caelid, Bohemia sirve como proveedor de mercenarios, soldados y magos para todas las demas regiones. </p>
+            `
+          },
+          {
+            id: "nacion-cormanthyr",
+            name: "Cormanthyr",
+            synopsis: "Tierra natal de los elfos de la superficie.",
+            loreHtml: `
+              <p><b>Resumen:</b> Cormanthyr es la tierra natal de todos los elfos que habitan las Tierras Intermedias. La mayoria se aventuran hacia Liurnia con el fin de aprender la Magia de aquellas tierras, ya que Cormanthyr, a pesar de contar un gran poderio militar y una rebosante economia, siempre sufrio de una debil magia por naturaleza. </p>
+              <h3>Gobierno</h3>
+              <p> Gobierno monarquico regido por la Casa Noble Karswald. </p>
+              <h3>Cultura</h3>
+              <p> Adoran al Arbol Aureo, y a la Luz que este brinda. </p>
+              <h3>Relaciones</h3>
+              <p> Son recluidos y no interactuan mucho con extranjeros, por lo que son mirados con disgusto por la mayoria. </p>
+            `
+          },
+          {
+            id: "nacion-jotunheim",
+            name: "Jötunheim",
+            synopsis: "Region montañosa donde residen los enanos y colosos de las Montañas.",
+            loreHtml: `
+              <p><b>Resumen:</b> Jötunheim es una nacion de la que se sabe poco. Los mejores herreros de la Casa Calderic y Greifenwald provienen de Jötunheim, pero no hablan mucho de su pasado alli. Todas las patrullas que exploran la zona nunca vuelven, y la neblina y la nieve no permiten mirar muy lejos fuera de la Frontera. </p>
+              <h3>Gobierno</h3>
+              <p> Desconocido. </p>
+              <h3>Cultura</h3>
+              <p> Desconocido. </p>
+              <h3>Relaciones</h3>
+              <p> Las demas naciones no tienen mucha curiosidad sobre Jötunheim, ya que la misma no suele actuar sobre las Tierras Intermedias. </p>
+            `
+          },
+        ]
+      },
+      {
+        id: "dominios-elficos",
+        title: "Puntos de Interes",
+        desc: "Información pública: territorios, costumbres y pactos con otras naciones.",
+        items: [
+          {
+            id: "nacion-aelthyr",
+            name: "Thyr Vale",
+            synopsis: "Pueblo mercantil en el centro de Liurnia.",
+            loreHtml: `<p>Anteriormente fue un pequeño asentamiento agricola, pero luego de la destruccion de Grynnmire, los refugiados se mudaron a las calles de Thyr Vale, y el comercio exploto. Hoy en dia, Thyr Vale es un pueblo mercantil rodeado de vagabundos, gobernado por las casas Liechtenstein y Ruthard.</p>`
+          },
+          {
+            id: "nacion-kuttenberg",
+            name:"Kuttenberg",
+            synopsis: "Castillo  rodeado de un pueblo agricultor en Liurnia.",
+            loreHtml: `<p>En la region de Liurnia, un castillo se levanta cerca del rio Estigio. Alrededor del castillo, se han construido casas que mantienen los campos de trigo en buen estado. Este asentamiento se llama Kuttenberg, y es gobernado por la Casa Kobyla. El castillo sirve como pilar de defensa de Bohemia debido a sus altas fortificaciones, y los campos de trigo mantienen el poder economica de la Casa Kobyla gracias a los acuerdos con el Consorcio Azul y la Casa Liechtenstein. </p>`
+          },
+          {
+            id: "nacion-morvain",
+            name:"La Academia de Raya Lucaria",
+            synopsis: "Academia arcana manejada por la elite de la magia.",
+            loreHtml: "<p> Academia arcana construida luego de la caida de Glynnmire para preservar la existencia de la magia en Liurnia y su flujo sobre las nuevas generaciones. La academia consistte de una torre gigante de varios pisos con especialidades diferentes, rodeada de un pueblo que vende las herramientas necesarias para convertirse en un mago, o mejorarse a uno mismo. <p>"
+          },
+          {
+            id: "nacion-glynnmire",
+            name: "Glynnmire",
+            synopsis: "Ruinas de la Capital Arcana.",
+            loreHtml: "<p> Lo que alguna vez fue la Capital de la Magia y el inicio de todas las ramas de la misma, hoy en dia es solo escombros que quedaron luego de la destruccion causada por el dragon liche Fortissax. <br> Hace 2 años, cuando la Mesa Redonda habria decretado por fin el inicio de la Guerra contra los Dragones, el primer objetivo de los enemigos fue la Capital de la Magia, lugar de reunion para los mejores magos combatientes del Reino, hechiceros talentosos y brujos por igual. <br><br> El dragon liche descendio, y con sus rayos rojos destruyo a una Capital de la Magia incapaz de defenderse de la Legion Draconida. <p>"
+          }
+        ]
+      },
+      {
+        id: "territorios-salvajes",
+        title: "Regiones",
+        desc: "Información pública: zonas sin ley fija, tribus, peligros y rutas.",
+        items: [
+          {
+            id: "nacion-aelthyr",
+            name: "Meseta Altus",
+            synopsis: "El corazón político y religioso de las Tierras Intermedias, donde la Luz del Árbol Áureo aún se siente con mayor fuerza y donde el Orden Dorado gobierna desde su capital.",
+            loreHtml: `<p>Altus es una meseta elevada de campos dorados, murallas antiguas y caminos de piedra gastados por siglos de procesiones y ejércitos. Aquí la fe es ley, y la ley es violencia ordenada. La cercanía al Árbol mantiene la vida estable, pero también intensifica el control: patrullas constantes, decretos cambiantes y una sensación permanente de vigilancia. Es el lugar más “seguro” del mundo y el menos libre.</p>`
+          },
+          {
+            id: "nacion-liurnia",
+            name: "Liurnia",
+            synopsis: "Una región fértil que se independizó del Orden Dorado, gobernada por una república de Casas Nobles y sostenida por el comercio de soldados, mercenarios y conocimiento arcano.",
+            loreHtml: `<p>Liurnia, conocida políticamente como Bohemia, nació cuando las Casas Nobles de la región se separaron del control directo de la Capital Real y optaron por una autogestión aceptada por la Mesa Redonda. Gobernada mediante elecciones anuales entre los Linajes, la región carece de una autoridad permanente, lo que genera tensiones constantes pero también flexibilidad. Aunque veneran al Árbol Áureo y a la Luz, su fe es práctica y no dogmática. Gracias a sus castillos, academias y poblaciones entrenadas, Bohemia se convirtió en el principal proveedor de tropas y magos para casi todas las regiones, evitando alianzas profundas con Caelid y manteniendo su influencia a través del contrato, no de la conquista.</p>`
+          },
+          {
+            id: "nacion-caelid",
+            name: "Caelid",
+            synopsis: "Una región arrasada por la Podredumbre, donde la guerra y la corrupción convirtieron la tierra misma en una herida abierta.",
+            loreHtml: `<p>Caelid es una extensión de suelo rojo y marchito, contaminado por la Podredumbre que surgió tras antiguas guerras y nunca fue contenida. Ciudades enteras quedaron inhabitables, y las que resisten lo hacen aisladas, fortificadas y al borde del colapso. La Luz llega deformada, incapaz de purificar la tierra, y las criaturas nacidas aquí suelen estar marcadas por mutación o locura. No existe un poder unificado: señores de guerra, fortalezas desesperadas y zonas en cuarentena disputan lo que queda de una región que muchos consideran perdida.</p>`
+          },
+          {
+            id: "nacion-jotunheim",
+            name: "Jotunheim",
+            synopsis: "Montañas nevadas más allá de los mapas comunes, habitadas por quienes eligieron el aislamiento antes que la decadencia.",
+            loreHtml: `<p>Jotunheim es un reino de cumbres heladas, pasos imposibles y asentamientos ocultos entre la roca y el hielo. La Luz apenas alcanza estas alturas, y quienes sobreviven lo hacen adaptándose al frío, al silencio y a un mundo que casi los ha olvidado.</p>`
+          },
+          {
+            id: "nacion-cormanthyr",
+            name: "Cormanthyr",
+            synopsis: "La isla oriental de los elfos, una tierra selvática y cerrada al mundo exterior.",
+            loreHtml: `<p>Cormanthyr es densa, verde y viva, cubierta de junglas antiguas que esconden ciudades élficas construidas en armonía con la naturaleza. Los elfos mantienen su aislamiento y afirman no depender del Árbol Áureo como el resto del mundo, lo que los vuelve sospechosos para el Orden Dorado.</p>`
+          },
+          {
+            id: "nacion-hueca",
+            name: "La Tierra Hueca",
+            synopsis: "El mundo bajo el mundo, formado por cavernas, ríos subterráneos y regiones donde se arroja lo que la superficie no quiere ver.",
+            loreHtml: `<p>La Tierra Hueca es vasta y desigual, atravesada por raíces colosales del Árbol Áureo, ciudades subterráneas y zonas olvidadas. Aquí la Luz llega fragmentada, y muchas comunidades aprendieron a sobrevivir sin ella, lejos de la fe y del control de la superficie.</p>`
+          },
+        ]
+      }
+    ]
+  };
+
+  const byId = (id) => document.getElementById(id);
+
+  const viewHub = byId("viewHub");
+  const viewCategory = byId("viewCategory");
+  const viewDetail = byId("viewDetail");
+
+  const topbar = byId("topbar");
+  const crumbs = byId("crumbs");
+  const btnBackCategory = byId("btnBackCategory");
+
+  const catTitle = byId("catTitle");
+  const catDesc = byId("catDesc");
+  const catList = byId("catList");
+
+  const detailTitle = byId("detailTitle");
+  const detailSub = byId("detailSub");
+  const detailBody = byId("detailBody");
+
+  function hideAllViews(){
+    viewHub.style.display = "none";
+    viewCategory.style.display = "none";
+    viewDetail.style.display = "none";
+  }
+
+  function setTopbar(show, crumbText, showBackCategory, backCategoryHash){
+    topbar.style.display = show ? "flex" : "none";
+    crumbs.textContent = crumbText || "Naciones";
+    btnBackCategory.style.display = showBackCategory ? "inline-block" : "none";
+    if (showBackCategory && backCategoryHash) btnBackCategory.href = "naciones.html#" + backCategoryHash;
+  }
+
+  function findCategory(catId){
+    return DATA.categories.find(c => c.id === catId) || null;
+  }
+
+  function findItem(itemId){
+    for (const c of DATA.categories){
+      const it = c.items.find(x => x.id === itemId);
+      if (it) return { category: c, item: it };
+    }
+    return null;
+  }
+
+  function renderCategory(cat){
+    catTitle.textContent = cat.title;
+    catDesc.textContent = cat.desc;
+
+    catList.innerHTML = "";
+    cat.items.forEach(it => {
+      const row = document.createElement("div");
+      row.className = "item";
+      row.innerHTML = `
+        <div class="txt">
+          <h3>${it.name}</h3>
+          <p>${it.synopsis}</p>
+        </div>
+        <div class="go">
+          <a class="btn" href="naciones.html#${it.id}">Ver detalle</a>
+        </div>
+      `;
+      catList.appendChild(row);
+    });
+  }
+
+  function renderDetail(cat, it){
+    detailTitle.textContent = it.name;
+    detailSub.textContent = cat.title + " — Conocimiento público (sin spoilers)";
+    detailBody.innerHTML = it.loreHtml;
+  }
+
+  function applyRoute(){
+    const hash = location.hash.replace("#","").trim();
+    hideAllViews();
+
+    if (!hash){
+      viewHub.style.display = "block";
+      setTopbar(false);
+      return;
+    }
+
+    const cat = findCategory(hash);
+    if (cat){
+      viewCategory.style.display = "block";
+      renderCategory(cat);
+      setTopbar(true, "Naciones → " + cat.title, false);
+      return;
+    }
+
+    const found = findItem(hash);
+    if (found){
+      viewDetail.style.display = "block";
+      renderDetail(found.category, found.item);
+      setTopbar(true, "Naciones → " + found.category.title + " → " + found.item.name, true, found.category.id);
+      return;
+    }
+
+    history.replaceState(null, "", location.pathname);
+    viewHub.style.display = "block";
+    setTopbar(false);
+  }
+
+  document.addEventListener("DOMContentLoaded", applyRoute);
+  window.addEventListener("hashchange", applyRoute);
+})();
+</script>
+
+</body>
+</html>

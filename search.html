@@ -1,0 +1,666 @@
+<!-- search.html (FULL REPLACE) -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Búsqueda</title>
+
+  <style>
+    :root{
+      --bg:#0e0e11; --panel:#16161d; --accent:#c9a24d;
+      --text:#e6e6eb; --muted:#9a9aa5; --border:#2a2a36;
+      --danger:#ff5a5f;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",system-ui,sans-serif;}
+    html{scroll-behavior:smooth;}
+    body{background:radial-gradient(circle at top,#1b1b23,var(--bg));color:var(--text);min-height:100vh;}
+
+    header{
+      padding:18px 40px;border-bottom:1px solid #24242d;
+      display:flex;justify-content:space-between;align-items:center;gap:18px;
+      position:sticky;top:0;background:rgba(14,14,17,.85);
+      backdrop-filter:blur(8px);z-index:50;
+    }
+    .brand{display:flex;align-items:center;gap:14px;min-width:240px;}
+    header h1{font-size:1.2rem;letter-spacing:.4px;white-space:nowrap;}
+
+    nav{display:flex;gap:22px;align-items:center;flex-wrap:wrap;}
+    .nav-item{position:relative;}
+    .nav-item>a{color:var(--text);text-decoration:none;font-weight:600;font-size:.95rem;padding:10px 8px;display:inline-block;}
+    .nav-item>a:hover{color:var(--accent);}
+
+    .dropdown{
+      position:absolute;top:120%;left:0;background:var(--panel);
+      border:1px solid var(--border);border-radius:10px;min-width:230px;
+      opacity:0;pointer-events:none;transform:translateY(-6px);
+      transition:.18s ease;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:10;
+    }
+    .dropdown a{
+      display:block;padding:12px 14px;text-decoration:none;color:var(--text);font-size:.93rem;
+      border-bottom:1px solid rgba(42,42,54,.5);
+    }
+    .dropdown a:last-child{border-bottom:none;}
+    .dropdown a:hover{background:#20202a;color:var(--accent);}
+    .nav-item:hover .dropdown{opacity:1;pointer-events:auto;transform:none;}
+
+    /* Search box in header */
+    .searchbar{
+      display:flex;align-items:center;gap:10px;
+      border:1px solid rgba(42,42,54,.9);
+      background:rgba(14,14,17,.45);
+      border-radius:14px;padding:8px 10px;
+      min-width:320px;max-width:520px;flex:1;
+    }
+    .searchbar input{
+      width:100%;border:none;outline:none;background:transparent;color:var(--text);
+      font-size:.95rem;
+    }
+    .searchbar input::placeholder{color:rgba(154,154,165,.85);}
+    .searchbar .k{
+      color:rgba(154,154,165,.85);
+      font-size:.82rem;border:1px solid rgba(42,42,54,.8);
+      padding:4px 8px;border-radius:999px;white-space:nowrap;
+    }
+
+    main{padding:34px 40px;max-width:1100px;margin:auto;}
+
+    .panel{
+      border:1px solid var(--border);
+      background:linear-gradient(145deg,#1b1b26,#121218);
+      border-radius:18px;padding:20px;
+    }
+    .panel h2{color:var(--accent);font-size:1.6rem;margin-bottom:8px;}
+    .panel p{color:var(--muted);line-height:1.6;}
+
+    .controls{
+      margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+      border-top:1px solid rgba(42,42,54,.55);padding-top:14px;
+    }
+    .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+    .chip{
+      cursor:pointer;user-select:none;
+      border:1px solid rgba(42,42,54,.9);
+      background:rgba(14,14,17,.45);
+      color:var(--text);padding:7px 10px;border-radius:999px;font-size:.9rem;font-weight:600;
+    }
+    .chip:hover{border-color:rgba(201,162,77,.55);color:var(--accent);}
+    .chip.active{border-color:rgba(201,162,77,.75);color:var(--accent);}
+
+    .meta{color:var(--muted);font-size:.92rem;line-height:1.5;}
+    .meta b{color:var(--text);}
+
+    .results{margin-top:14px;display:flex;flex-direction:column;gap:10px;}
+    .result{
+      border:1px solid rgba(42,42,54,.9);
+      background:rgba(22,22,29,.65);
+      border-radius:14px;padding:14px;
+      display:flex;gap:14px;align-items:flex-start;justify-content:space-between;
+    }
+    .result:hover{border-color:rgba(201,162,77,.55);}
+    .result .left{min-width:0;}
+    .result .title{
+      font-size:1.05rem;font-weight:700;line-height:1.2;
+      color:var(--text);text-decoration:none;
+    }
+    .result .title:hover{color:var(--accent);}
+    .result .path{color:var(--muted);font-size:.9rem;margin-top:6px;}
+    .result .snippet{color:var(--muted);line-height:1.55;margin-top:10px;font-size:.95rem;}
+    .btn{
+      text-decoration:none;color:var(--text);border:1px solid rgba(42,42,54,.9);
+      background:rgba(14,14,17,.55);padding:8px 10px;border-radius:12px;
+      font-size:.9rem;font-weight:700;white-space:nowrap;
+      flex:0 0 auto;align-self:center;
+    }
+    .btn:hover{border-color:rgba(201,162,77,.55);color:var(--accent);}
+
+    mark{
+      background:rgba(201,162,77,.25);
+      color:var(--text);
+      padding:0 .12em;border-radius:.2em;
+    }
+
+    .empty{
+      margin-top:14px;
+      border:1px dashed rgba(42,42,54,.9);
+      background:rgba(22,22,29,.35);
+      border-radius:14px;padding:16px;color:var(--muted);line-height:1.6;
+    }
+
+    @media (max-width:900px){
+      header{padding:16px 18px;gap:12px;}
+      main{padding:28px 18px;}
+      nav{gap:10px;}
+      .nav-item>a{padding:10px 6px;}
+      .brand{min-width:auto;}
+      .searchbar{min-width:0;max-width:none;}
+      .result{flex-direction:column;align-items:stretch;}
+      .btn{align-self:flex-start;}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Crónicas del Mundo</h1>
+
+    <div class="searchbar" title="Buscar en todo el sitio">
+      <input id="q" type="search" placeholder="Buscar… (ej: Stormveil, &quot;Guerra de los Dragones&quot;)" autocomplete="off" />
+      <span class="k">Enter</span>
+    </div>
+  </div>
+
+  <nav>
+    <div class="nav-item"><a href="index.html">Inicio</a></div>
+
+    <div class="nav-item">
+      <a href="organizaciones.html">Organizaciones</a>
+      <div class="dropdown">
+        <a href="organizaciones.html#ordenes-militares">Órdenes Militares</a>
+        <a href="organizaciones.html#casas-nobles">Casas Nobles</a>
+        <a href="organizaciones.html#gremios">Gremios</a>
+        <a href="organizaciones.html#cultos">Otros</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="naciones.html">Naciones</a>
+      <div class="dropdown">
+        <a href="naciones.html#reinos-humanos">Reinos Mortales</a>
+        <a href="naciones.html#dominios-elficos">Puntos de Interes</a>
+        <a href="naciones.html#territorios-salvajes">Regiones</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="historia.html">Historia</a>
+      <div class="dropdown">
+        <a href="historia.html#eras">Eras</a>
+        <a href="historia.html#guerras">Guerras Importantes</a>
+        <a href="historia.html#reciente">Eventos Recientes</a>
+        <a href="historia.html#personas">Seres Relevantes</a>
+        <a href="historia.html#tradiciones">Tradiciones</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="cosmologia.html">Cosmología</a>
+      <div class="dropdown">
+        <a href="cosmologia.html#dioses">Elegidos</a>
+        <a href="cosmologia.html#magia">Magia</a>
+      </div>
+    </div>
+
+    <div class="nav-item"><a href="mapamundi.html">Mapamundi</a></div>
+  </nav>
+</header>
+
+<main>
+  <div class="panel">
+    <h2>Búsqueda</h2>
+    <p>Busca en <b>títulos</b>, <b>sinopsis</b> y <b>texto completo</b> (incluye el contenido del detalle).</p>
+
+    <div class="controls">
+      <div class="chips" id="chips"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+
+    <div class="results" id="results"></div>
+    <div class="empty" id="empty" style="display:none;"></div>
+  </div>
+</main>
+
+<script>
+(function(){
+  /* -----------------------------------------------------------
+     ÍNDICE GLOBAL (se busca en name + synopsis + loreHtml)
+     - Si agregás más páginas, sumalas en buildIndex().
+     ----------------------------------------------------------- */
+
+  function stripHtml(html){
+    return (html || "")
+      .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, " ")
+      .replace(/<\/p>/gi, "\n")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/h\d>/gi, "\n")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function norm(s){ return (s || "").toString().toLowerCase(); }
+
+  function parseQuery(raw){
+    const q = (raw || "").trim();
+    if (!q) return { raw:"", mode:"empty", tokens:[], phrase:"" };
+
+    // "frase exacta"
+    const m = q.match(/^"(.*)"$/);
+    if (m && m[1].trim()){
+      return { raw:q, mode:"phrase", tokens:[], phrase:m[1].trim() };
+    }
+
+    // tokens: require ALL tokens
+    const tokens = q.split(/\s+/).map(t => t.trim()).filter(Boolean);
+    return { raw:q, mode:"tokens", tokens, phrase:"" };
+  }
+
+  function escapeRegExp(str){
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function highlight(text, queryObj){
+    const t = text || "";
+    if (!t) return "";
+
+    if (queryObj.mode === "phrase"){
+      const re = new RegExp(escapeRegExp(queryObj.phrase), "gi");
+      return t.replace(re, (m)=>`<mark>${m}</mark>`);
+    }
+
+    if (queryObj.mode === "tokens"){
+      let out = t;
+      // highlight each token
+      queryObj.tokens.forEach(tok=>{
+        const re = new RegExp(escapeRegExp(tok), "gi");
+        out = out.replace(re, (m)=>`<mark>${m}</mark>`);
+      });
+      return out;
+    }
+
+    return t;
+  }
+
+  function matches(haystack, queryObj){
+    const h = norm(haystack);
+    if (queryObj.mode === "phrase"){
+      return h.includes(norm(queryObj.phrase));
+    }
+    if (queryObj.mode === "tokens"){
+      return queryObj.tokens.every(tok => h.includes(norm(tok)));
+    }
+    return false;
+  }
+
+  function getParam(name){
+    const u = new URL(location.href);
+    return u.searchParams.get(name) || "";
+  }
+
+  function setParam(name, value){
+    const u = new URL(location.href);
+    if (value) u.searchParams.set(name, value);
+    else u.searchParams.delete(name);
+    history.replaceState(null, "", u.toString());
+  }
+
+  function buildIndex(){
+    const entries = [];
+
+    function pushPage(pageId, pageTitle, data){
+      (data.categories || []).forEach(cat=>{
+        (cat.items || []).forEach(it=>{
+          const fullText = [
+            pageTitle,
+            cat.title,
+            it.name,
+            it.synopsis,
+            stripHtml(it.loreHtml)
+          ].filter(Boolean).join(" — ");
+
+          entries.push({
+            pageId, pageTitle,
+            categoryId: cat.id, categoryTitle: cat.title,
+            itemId: it.id, itemName: it.name,
+            synopsis: it.synopsis || "",
+            fullText,
+            url: pageId + ".html#" + it.id
+          });
+        });
+      });
+    }
+
+    /* ------------------------------
+       PEGADO DE TUS DATAS (4 páginas)
+       ------------------------------ */
+
+    const HISTORIA = {
+      categories: [
+        {
+          id: "eras", title: "Eras",
+          items: [
+            { id:"era-del-hierro", name:"Era del Cielo Abierto", synopsis:"Un tiempo previo al mundo mortal, del que solo sobreviven mitos teológicos y símbolos de una luz jamás presenciada.", loreHtml: `
+<p>La Era del Cielo Abierto no pertenece a la historia, sino a la doctrina. Ningún registro mortal afirma que los Cielos hayan sido distintos, ni que el Sol haya sido visto alguna vez por criatura viva. Aun así, su existencia persiste como mito fundacional, anterior al Árbol Áureo y a toda forma de vida conocida.</p>
+<p>Según la tradición del Orden Dorado, la Luz Solar no era una luz para ser contemplada, sino una fuente pura, reservada únicamente a lo divino. Aquellos que alguna vez estuvieron más cerca de ella —afirman los textos— no fueron testigos, sino portadores. De ese principio derivaría toda noción de linaje sagrado.</p>
+<p>Fuera de la doctrina, otros sostienen que el Sol nunca estuvo destinado al mundo, y que la tormenta eterna de los Cielos no es castigo ni accidente, sino una barrera impuesta desde el origen. De ser así, la pregunta no es por qué nadie vio el Sol, sino por qué tantos continúan buscándolo.</p>
+`},
+            { id:"era-del-primer-resplandor", name:"Era del Primer Resplandor", synopsis:"El surgimiento de la Luz terrenal y el nacimiento de la vida mortal bajo un cielo sellado.", loreHtml: `
+<p>Cuando los Cielos se cerraron y el legendario Sol quedó oculto tras la tormenta eterna, las Tierras Intermedias comenzaron a apagarse lentamente...</p>
+<p>Las leyendas relatan que... se formó el <strong>Campo Dorado</strong>, y en su centro fue plantada la raíz del <strong>Árbol Áureo</strong>...</p>
+<p>De esa Luz surgió toda vida conocida...</p>
+`},
+            { id:"era-de-los-dragones", name:"Era de los Dragones", synopsis:"El dominio de las primeras criaturas superiores nacidas bajo la Luz del Árbol, antes del ascenso mortal.", loreHtml: `
+<p>Con el crecimiento del <strong>Árbol Áureo</strong>... surgieron los <strong>Dragones</strong>...</p>
+<p>Las leyendas afirman que dominaron los cielos...</p>
+<p>Con el tiempo aparecieron los <strong>Mortales</strong>...</p>
+`},
+            { id:"era-de-las-raices-mortales", name:"Era de las Raíces Mortales", synopsis:"El asentamiento definitivo de los Mortales y el surgimiento de los primeros reinos bajo la Luz del Árbol.", loreHtml: `
+<p>Tras el repliegue... los <strong>Mortales</strong> comenzaron a asentarse...</p>
+<p>Con el crecimiento... nacieron los primeros <strong>Reinos</strong>...</p>
+<p>No todos los Mortales compartieron la misma visión...</p>
+`},
+            { id:"era-del-orden-dorado", name:"Era del Orden Dorado", synopsis:"La imposición de un orden unificado bajo la Luz del Árbol Áureo y el surgimiento de la autoridad central.", loreHtml: `
+<p>En medio del caos creciente... la <strong>Casa Lannister</strong>— fundó el <strong>Orden Dorado</strong>...</p>
+<p>Bajo la promesa de paz... se instituyó la <strong>Mesa Redonda</strong>...</p>
+`},
+            { id:"era-del-ocaso", name:"Era del Ocaso", synopsis:"La descomposición del orden establecido y el inicio del colapso de las Tierras Intermedias.", loreHtml: `
+<p>Durante gran parte del reinado del <strong>Orden Dorado</strong>...</p>
+<p>Todo cambió con su desaparición...</p>
+<p>Así resurgió... la <strong>Nigromancia</strong>...</p>
+<p>Con los Mortales debilitados... los <strong>Dragones</strong> resurgieron...</p>
+`},
+          ]
+        },
+        {
+          id: "guerras", title: "Guerras Importantes",
+          items: [
+            { id:"guerra-por-los-cielos", name:"Guerra por los Cielos", synopsis:"Leyenda fundacional sobre la caída de los Dioses y el cierre del firmamento.", loreHtml: `<p>Relato público: ... los Cielos se cerraron para siempre.</p><h3>Consecuencias</h3><p>Mitos religiosos...</p>`},
+            { id:"guerra-contra-los-alados", name:"Guerra contra los Alados", synopsis:"Conflicto ancestral que marcó el fin del dominio absoluto de los Dragones.", loreHtml: `<p>Relato público: ...</p><h3>Consecuencias</h3><p>Fortalezas anti-dragón...</p>`},
+            { id:"guerra-por-la-corona", name:"Guerra por la Corona", synopsis:"Primera gran guerra entre Reinos mortales por recursos y supremacía.", loreHtml: `<p>Relato público: ... Liurnia...</p><h3>Consecuencias</h3><p>Fronteras artificiales...</p>`},
+            { id:"guerra-por-la-corona-arcana", name:"Guerra por la Corona Arcana", synopsis:"Asedio masivo motivado por el control de artefactos y saberes mágicos.", loreHtml: `<p>Relato público: ... Glynnmire...</p><h3>Consecuencias</h3><p>Regiones devastadas...</p>`},
+            { id:"guerra-de-la-gracia", name:"Guerra de la Gracia", synopsis:"Cruzada religiosa emprendida en nombre de la Luz del Árbol Áureo.", loreHtml: `<p>Relato público: ...</p><h3>Consecuencias</h3><p>Ciudades arrasadas...</p>`},
+            { id:"guerra-de-la-sangre", name:"Guerra de la Sangre", synopsis:"Conflictos prolongados y sin frente claro en un intento desesperado por sostener al Árbol Áureo.", loreHtml: `<p>Relato público: ...</p><h3>Consecuencias</h3><p>Campos de batalla permanentes...</p>`},
+            { id:"guerra-de-los-dragones", name:"Guerra de los Dragones", synopsis:"Conflicto actual en el que los Dragones buscan recuperar su dominio perdido.", loreHtml: `<p>Relato público: ...</p><h3>Consecuencias</h3><p>Ciudades evacuadas...</p>`},
+          ]
+        },
+        {
+          id:"reciente", title:"Eventos Recientes",
+          items:[
+            { id:"caida-de-glynnmire", name:"La Caída de Glynnmire", synopsis:"La destrucción de la Capital Arcana en un ataque fulminante...", loreHtml:`<p>Relato público: ... Fortissax ...</p><p>... Academia de Morvain ...</p>`},
+            { id:"exilio-draconido", name:"El Exilio Dracónido", synopsis:"La expulsión de los Dracónidos de Liurnia...", loreHtml:`<p>Relato público: ...</p><p>... migrar hacia Caelid ...</p>`},
+            { id:"quemada-de-beaford", name:"La Quemada de Beaford", synopsis:"La destrucción de un pueblo agrícola...", loreHtml:`<p>Relato público: ... Llama Primordial ...</p>`},
+            { id:"llegada-de-los-orientales", name:"La Llegada de los Orientales", synopsis:"La aparición de potencias extranjeras...", loreHtml:`<p>Relato público: ... Sakai ... Karswald ...</p>`},
+          ]
+        },
+        {
+          id:"personas", title:"Seres Relevantes",
+          items:[
+            { id:"fortissax", name:"Fortissax, el Dragón Liche", synopsis:"... responsable de la caida de la Capital Arcana.", loreHtml:`<p>... Fortissax ...</p>`},
+            { id:"mesa-redonda", name:"Dragona Anciana Lansseax", synopsis:"Hermana de Fortissax...", loreHtml:`<p>... Lansseax ...</p>`},
+            { id:"casa-lannister", name:"Dragon Anciano Gransax", synopsis:"Hijo del Señor Dragon Placidussax...", loreHtml:`<p>... Legion Draconida ...</p>`},
+            { id:"la-llama-primordial", name:"Señor Dragón Placidussax", synopsis:"Soberano de los Dragones...", loreHtml:`<p>Relato público: ... Llama Primordial ...</p>`},
+            { id:"senor-del-circulo", name:"Godwyn, Señor del Círculo", synopsis:"Primer mortal en ocupar el Trono Áureo...", loreHtml:`<p>Relato público: ...</p><p>... ausencia ...</p>`},
+          ]
+        },
+        {
+          id:"tradiciones", title:"Tradiciones",
+          items:[
+            { id:"vigilia-del-arbol", name:"La Muerte", synopsis:"... la muerte es algo sagrado...", loreHtml:`<p>... Muerte Sagrada ... Nigromancia ...</p>`},
+            { id:"señor-circulo", name:"Ascenso como Señor del Circulo", synopsis:"... requiere un arduo proceso...", loreHtml:`<p>... Godwyn ... Morgott ...</p>`},
+            { id:"vcarnaval", name:"El Festival de las Espadas", synopsis:"Cada 100 lunas...", loreHtml:`<p>... pelear contra Radahn ...</p>`},
+          ]
+        }
+      ]
+    };
+
+    const COSMOLOGIA = {
+      categories: [
+        {
+          id:"dioses", title:"Elegidos",
+          items:[
+            { id:"dios-thestrosius", name:"Thestrosius, el Puño Dorado", synopsis:"Elegido asociado al sacrificio físico...", loreHtml:`<p>...</p>`},
+            { id:"diosa-haleia", name:"Haleia, la Campeona Áurea", synopsis:"Elegida de la vigilancia...", loreHtml:`<p>...</p>`},
+            { id:"diosa-ayabis", name:"Ayabis, la Jardinera del Árbol", synopsis:"Elegida del crecimiento...", loreHtml:`<p>...</p>`},
+            { id:"dios-nazaru", name:"Nazaru, el Domador de Alados", synopsis:"Elegido del dominio...", loreHtml:`<p>...</p>`},
+            { id:"dios-maestow", name:"Maestow, el Sostén de lo Arcano", synopsis:"Elegido de la estabilidad mágica...", loreHtml:`<p>...</p>`},
+            { id:"dios-djesamu", name:"Djesamu, la Voz del Juramento", synopsis:"Elegido de los pactos...", loreHtml:`<p>...</p>`},
+            { id:"dios-raineus", name:"Raineus, el Gran Clérigo", synopsis:"Elegido de la liturgia...", loreHtml:`<p>...</p>`},
+            { id:"dios-cario", name:"Cario, el Pilar de la Fe", synopsis:"Elegido de la ortodoxia...", loreHtml:`<p>... Llama Primordial ...</p>`},
+          ]
+        },
+        {
+          id:"magia", title:"Magia",
+          items:[
+            { id:"magia-leyes-del-arte", name:"Leyes del Arte", synopsis:"Principios que rigen toda práctica mágica...", loreHtml:`<p>...</p>`},
+            { id:"magia-abjuracion", name:"Abjuración", synopsis:"La magia de la contención...", loreHtml:`<p>...</p>`},
+            { id:"magia-conjuracion", name:"Conjuración", synopsis:"El arte de traer...", loreHtml:`<p>...</p>`},
+            { id:"magia-divinacion", name:"Divinación", synopsis:"La observación de lo oculto...", loreHtml:`<p>...</p>`},
+            { id:"magia-encantamiento", name:"Encantamiento", synopsis:"La influencia directa...", loreHtml:`<p>...</p>`},
+            { id:"magia-evocacion", name:"Evocación", synopsis:"La manifestación directa...", loreHtml:`<p>...</p>`},
+            { id:"magia-ilusion", name:"Ilusión", synopsis:"La manipulación de los sentidos...", loreHtml:`<p>...</p>`},
+            { id:"magia-transmutacion", name:"Transmutación", synopsis:"La alteración...", loreHtml:`<p>...</p>`},
+            { id:"magia-nigromancia", name:"Nigromancia", synopsis:"La magia prohibida...", loreHtml:`<p>...</p>`},
+            { id:"magia-runica", name:"Magia Rúnica", synopsis:"Antiguos símbolos...", loreHtml:`<p>...</p>`},
+            { id:"magia-alquimia", name:"Alquimia", synopsis:"La ciencia práctica...", loreHtml:`<p>...</p>`},
+            { id:"magia-caotica", name:"Magia del Caos", synopsis:"Un supuesto arte...", loreHtml:`<p>...</p>`},
+          ]
+        }
+      ]
+    };
+
+    const ORGS = {
+      categories: [
+        { id:"ordenes-militares", title:"Órdenes Militares", items:[
+          { id:"org-ejercito-dorado", name:"Fuerzas Armadas de Leyndell", synopsis:"Ejercito que sigue las ordenes del Orden Dorado...", loreHtml:`<p>...</p>`},
+          { id:"org-llama-negra", name:"La Llama Negra", synopsis:"Grupo de mercenarios...", loreHtml:`<p>...</p>`},
+          { id:"org-espada-escarlata", name:"La Espada Escarlata", synopsis:"Ejercito de Draconia.", loreHtml:`<p>...</p>`},
+          /* Nota: en tu archivo hay un ID repetido "org-espada-escarlata" para “El Juramento de Sangre”.
+             La búsqueda va a mostrar ambos, pero el link puede colisionar. Ideal: cambiar ese id. */
+          { id:"org-lanza-neptuno", name:"La Primera Linea", synopsis:"Orden de cazadores de dragones.", loreHtml:`<p>...</p>`},
+          { id:"org-hilo-azul", name:"El Hilo Arcano", synopsis:"Asociacion protectora de Morvain...", loreHtml:`<p>...</p>`},
+          { id:"org-comunion", name:"La Comunion Draconida", synopsis:"Secta de seguidores del Señor Dragon Placidussax.", loreHtml:`<p>...</p>`},
+        ]},
+        { id:"casas-nobles", title:"Casas Nobles", items:[
+          { id:"org-casa-ejemplo", name:"Casa Kobyla", synopsis:"Casa influyente...", loreHtml:`<p>...</p>`},
+          { id:"org-casa-liechtenstein", name:"Casa Liechtenstein", synopsis:"Casa principalmente mercantil...", loreHtml:`<p>...</p>`},
+          { id:"org-casa-lannister", name:"Casa Lannister", synopsis:"Casa de linaje divino...", loreHtml:`<p>...</p>`},
+          { id:"org-casa-ruthard", name:"Casa Ruthard", synopsis:"Casa de reconocidos aristocratas...", loreHtml:`<p>...</p>`},
+          { id:"org-casa-targaryen", name:"Casa Targaryen", synopsis:"Casa de hechiceros caballerescos...", loreHtml:`<p>...</p>`},
+          { id:"org-casa-zizka", name:"Casa Zizka", synopsis:"Casa de infames magos...", loreHtml:`<p>... Residen en el Castillo Stormveil ...</p>`},
+          { id:"org-casa-kubyenka", name:"Casa Kubyenka", synopsis:"Casa de reconocidos brutales guerreros...", loreHtml:`<p>...</p>`},
+          { id:"org-casa-greifenwald", name:"Casa Greifenwald", synopsis:"Casa de herreros...", loreHtml:`<p>...</p>`},
+          { id:"org-casa-sakai", name:"Casa Sakai", synopsis:"Casa de guerreros...", loreHtml:`<p>...</p>`},
+          { id:"org-casa-karswald", name:"Casa Karswald", synopsis:"Casa de altos elfos...", loreHtml:`<p>...</p>`},
+          { id:"org-casa-calderic", name:"Casa Calderic", synopsis:"Casa Vasalla...", loreHtml:`<p>...</p>`},
+          { id:"org-casa-wyrden", name:"Casa Wyrden", synopsis:"Casa de linaje...", loreHtml:`<p>...</p>`},
+          { id:"org-casa-helmont", name:"Casa Helmont", synopsis:"Casa Vasalla...", loreHtml:`<p>...</p>`},
+          { id:"org-casa-ikeda", name:"Casa Ikeda", synopsis:"Casa Vasalla...", loreHtml:`<p>...</p>`},
+        ]},
+        { id:"gremios", title:"Gremios", items:[
+          { id:"org-hermandad", name:"La Hermandad", synopsis:"Red de ladrones...", loreHtml:`<p>...</p>`},
+          { id:"org-consorcio-azul", name:"El Consorcio Azul", synopsis:"Red mercantil...", loreHtml:`<p>...</p>`},
+          { id:"org-sepulteros", name:"Sepulteros Reales", synopsis:"Encargados de los muertos...", loreHtml:`<p>...</p>`},
+          { id:"org-mercenarios", name:"El Escudo y la Espada", synopsis:"Asociacion de mercenarios.", loreHtml:`<p>...</p>`},
+          { id:"org-magos", name:"Arcana", synopsis:"Asociacion de magos.", loreHtml:`<p>...</p>`},
+        ]},
+        { id:"cultos", title:"Otros", items:[
+          { id:"org-culto-ejemplo", name:"La Mesa Redonda", synopsis:"Organizacion encargada...", loreHtml:`<p>...</p>`},
+          { id:"org-circulo", name:"El Circulo", synopsis:"Circulo politico...", loreHtml:`<p>...</p>`},
+          { id:"org-llama", name:"La Llama Primordial", synopsis:"Culto que busca...", loreHtml:`<p>...</p>`},
+          { id:"org-gremio", name:"El Velo Sombrio", synopsis:"Asociacion de criminales.", loreHtml:`<p>...</p>`},
+        ]},
+      ]
+    };
+
+    const NACIONES = {
+      categories: [
+        { id:"reinos-humanos", title:"Reinos Mortales", items:[
+          { id:"nacion-veloria", name:"El Orden Dorado", synopsis:"Reino de linaje divino...", loreHtml:`<p>...</p>`},
+          { id:"nacion-draconia", name:"Draconia", synopsis:"Nacion expulsada...", loreHtml:`<p>...</p>`},
+          { id:"nacion-bohemia", name:"Bohemia", synopsis:"Nacion que gobierna...", loreHtml:`<p>...</p>`},
+          { id:"nacion-cormanthyr", name:"Cormanthyr", synopsis:"Tierra natal...", loreHtml:`<p>...</p>`},
+          { id:"nacion-jotunheim", name:"Jötunheim", synopsis:"Region montañosa...", loreHtml:`<p>...</p>`},
+        ]},
+        { id:"dominios-elficos", title:"Puntos de Interes", items:[
+          { id:"nacion-aelthyr", name:"Thyr Vale", synopsis:"Pueblo mercantil...", loreHtml:`<p>...</p>`},
+          { id:"nacion-kuttenberg", name:"Kuttenberg", synopsis:"Castillo rodeado...", loreHtml:`<p>...</p>`},
+          { id:"nacion-morvain", name:"La Academia de Raya Lucaria", synopsis:"Academia arcana...", loreHtml:`<p>...</p>`},
+          { id:"nacion-glynnmire", name:"Glynnmire", synopsis:"Ruinas de la Capital Arcana.", loreHtml:`<p>...</p>`},
+        ]},
+        { id:"territorios-salvajes", title:"Regiones", items:[
+          { id:"nacion-aelthyr", name:"Meseta Altus", synopsis:"El corazón político...", loreHtml:`<p>...</p>`},
+          { id:"nacion-liurnia", name:"Liurnia", synopsis:"Una región fértil...", loreHtml:`<p>...</p>`},
+          { id:"nacion-caelid", name:"Caelid", synopsis:"Una región arrasada...", loreHtml:`<p>...</p>`},
+          { id:"nacion-jotunheim", name:"Jotunheim", synopsis:"Montañas nevadas...", loreHtml:`<p>...</p>`},
+          { id:"nacion-cormanthyr", name:"Cormanthyr", synopsis:"La isla oriental...", loreHtml:`<p>...</p>`},
+          { id:"nacion-hueca", name:"La Tierra Hueca", synopsis:"El mundo bajo...", loreHtml:`<p>...</p>`},
+        ]},
+      ]
+    };
+
+    pushPage("historia", "Historia", HISTORIA);
+    pushPage("cosmologia", "Cosmología", COSMOLOGIA);
+    pushPage("organizaciones", "Organizaciones", ORGS);
+    pushPage("naciones", "Naciones", NACIONES);
+
+    return entries;
+  }
+
+  const INDEX = buildIndex();
+
+  const elQ = document.getElementById("q");
+  const elResults = document.getElementById("results");
+  const elEmpty = document.getElementById("empty");
+  const elMeta = document.getElementById("meta");
+  const elChips = document.getElementById("chips");
+
+  const PAGE_FILTERS = [
+    { id:"all", label:"Todo" },
+    { id:"historia", label:"Historia" },
+    { id:"cosmologia", label:"Cosmología" },
+    { id:"organizaciones", label:"Organizaciones" },
+    { id:"naciones", label:"Naciones" },
+  ];
+
+  let activePage = getParam("p") || "all";
+
+  function renderChips(){
+    elChips.innerHTML = "";
+    PAGE_FILTERS.forEach(f=>{
+      const b = document.createElement("div");
+      b.className = "chip" + (activePage === f.id ? " active" : "");
+      b.textContent = f.label;
+      b.addEventListener("click", ()=>{
+        activePage = f.id;
+        setParam("p", activePage === "all" ? "" : activePage);
+        runSearch();
+        renderChips();
+      });
+      elChips.appendChild(b);
+    });
+  }
+
+  function snippetAround(text, queryObj){
+    const raw = text || "";
+    const clean = raw.replace(/\s+/g, " ").trim();
+    if (!clean) return "";
+
+    let needle = "";
+    if (queryObj.mode === "phrase") needle = queryObj.phrase;
+    else if (queryObj.mode === "tokens") needle = queryObj.tokens[0] || "";
+    if (!needle) return clean.slice(0, 220) + (clean.length > 220 ? "…" : "");
+
+    const i = norm(clean).indexOf(norm(needle));
+    if (i < 0) return clean.slice(0, 220) + (clean.length > 220 ? "…" : "");
+
+    const start = Math.max(0, i - 80);
+    const end = Math.min(clean.length, i + 160);
+    const s = (start > 0 ? "…" : "") + clean.slice(start, end) + (end < clean.length ? "…" : "");
+    return s;
+  }
+
+  function runSearch(){
+    const raw = elQ.value || "";
+    setParam("q", raw.trim() ? raw.trim() : "");
+    const queryObj = parseQuery(raw);
+
+    elResults.innerHTML = "";
+    elEmpty.style.display = "none";
+    elEmpty.textContent = "";
+
+    if (queryObj.mode === "empty"){
+      elMeta.innerHTML = `Escribí algo para buscar. Tip: usá comillas para frase exacta, ej: <b>"Guerra de los Dragones"</b>.`;
+      return;
+    }
+
+    const pool = activePage === "all"
+      ? INDEX
+      : INDEX.filter(e => e.pageId === activePage);
+
+    const hits = pool.filter(e => matches(e.fullText, queryObj));
+
+    elMeta.innerHTML = `Resultados: <b>${hits.length}</b>` + (activePage !== "all" ? ` · Filtro: <b>${PAGE_FILTERS.find(x=>x.id===activePage)?.label || activePage}</b>` : "");
+
+    // si hay 1 solo resultado => ir directo
+    if (hits.length === 1){
+      location.replace(hits[0].url);
+      return;
+    }
+
+    if (hits.length === 0){
+      elEmpty.style.display = "block";
+      elEmpty.innerHTML = `No se encontró <b>${raw.replace(/</g,"&lt;")}</b>. Probá con menos palabras o sin acentos.`;
+      return;
+    }
+
+    // render list
+    hits
+      .slice(0, 60) // límite razonable
+      .forEach(e=>{
+        const row = document.createElement("div");
+        row.className = "result";
+
+        const snip = snippetAround(e.fullText, queryObj);
+        const title = highlight(e.itemName, queryObj);
+        const path = `${e.pageTitle} → ${e.categoryTitle}`;
+
+        row.innerHTML = `
+          <div class="left">
+            <a class="title" href="${e.url}">${title}</a>
+            <div class="path">${path}</div>
+            <div class="snippet">${highlight(snip, queryObj)}</div>
+          </div>
+          <a class="btn" href="${e.url}">Abrir</a>
+        `;
+        elResults.appendChild(row);
+      });
+
+    if (hits.length > 60){
+      const more = document.createElement("div");
+      more.className = "empty";
+      more.innerHTML = `Mostrando 60 de <b>${hits.length}</b> resultados. Refiná la búsqueda para acotar.`;
+      elResults.appendChild(more);
+    }
+  }
+
+  // init
+  renderChips();
+
+  const initialQ = getParam("q");
+  if (initialQ) elQ.value = initialQ;
+
+  elQ.addEventListener("keydown", (ev)=>{
+    if (ev.key === "Enter"){
+      ev.preventDefault();
+      runSearch();
+    }
+    if (ev.key === "Escape"){
+      elQ.value = "";
+      runSearch();
+    }
+  });
+
+  // auto-run if param exists
+  if ((getParam("q") || "").trim()){
+    runSearch();
+  } else {
+    elMeta.textContent = "Escribí arriba y apretá Enter.";
+  }
+})();
+</script>
+
+</body>
+</html>

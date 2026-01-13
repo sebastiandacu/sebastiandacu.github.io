@@ -1,0 +1,172 @@
+<!-- index.html (FULL REPLACE) — agrega el tab Mapamundi -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Las Tierras Intermedias</title>
+
+  <style>
+    header{gap:18px;}
+.brand{display:flex;align-items:center;gap:14px;min-width:240px;}
+.searchbar{
+  display:flex;align-items:center;gap:10px;
+  border:1px solid rgba(42,42,54,.9);
+  background:rgba(14,14,17,.45);
+  border-radius:14px;padding:8px 10px;
+  min-width:320px;max-width:520px;flex:1;
+}
+.searchbar input{
+  width:100%;border:none;outline:none;background:transparent;color:var(--text);
+  font-size:.95rem;
+}
+.searchbar input::placeholder{color:rgba(154,154,165,.85);}
+.searchbar .k{
+  color:rgba(154,154,165,.85);
+  font-size:.82rem;border:1px solid rgba(42,42,54,.8);
+  padding:4px 8px;border-radius:999px;white-space:nowrap;
+}
+@media (max-width:900px){
+  .brand{min-width:auto;}
+  .searchbar{min-width:0;max-width:none;}
+} 
+
+    :root{
+      --bg:#0e0e11; --panel:#16161d; --accent:#c9a24d; --text:#e6e6eb; --muted:#9a9aa5; --border:#2a2a36;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",system-ui,sans-serif;}
+    html{scroll-behavior:smooth;}
+    body{background:radial-gradient(circle at top,#1b1b23,var(--bg));color:var(--text);min-height:100vh;}
+    header{
+      padding:18px 40px;border-bottom:1px solid #24242d;display:flex;justify-content:space-between;align-items:center;
+      position:sticky;top:0;background:rgba(14,14,17,.85);backdrop-filter:blur(8px);z-index:50;
+    }
+    header h1{font-size:1.2rem;letter-spacing:.4px;}
+    nav{display:flex;gap:22px;align-items:center;}
+    .nav-item{position:relative;}
+    .nav-item>a{text-decoration:none;color:var(--text);padding:10px 8px;font-weight:600;font-size:.95rem;display:inline-block;}
+    .nav-item>a:hover{color:var(--accent);}
+
+    .dropdown{
+      position:absolute;top:120%;left:0;background:var(--panel);border:1px solid var(--border);border-radius:10px;
+      min-width:240px;opacity:0;pointer-events:none;transform:translateY(-6px);transition:all .18s ease;
+      overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:10;
+    }
+    .dropdown a{
+      display:block;padding:12px 14px;text-decoration:none;color:var(--text);font-size:.93rem;
+      border-bottom:1px solid rgba(42,42,54,.5);
+    }
+    .dropdown a:last-child{border-bottom:none;}
+    .dropdown a:hover{background:#20202a;color:var(--accent);}
+    .nav-item:hover .dropdown{opacity:1;pointer-events:auto;transform:translateY(0);}
+
+    main{padding:64px 40px;max-width:1050px;margin:0 auto;}
+    .hero{
+      background:linear-gradient(145deg,#1b1b26,#121218);
+      border:1px solid var(--border);border-radius:18px;padding:46px;
+    }
+    .hero h2{font-size:2.15rem;margin-bottom:14px;color:var(--accent);}
+    .hero p{font-size:1.05rem;line-height:1.65;color:var(--muted);max-width:860px;}
+
+    .grid{margin-top:26px;display:grid;grid-template-columns:repeat(12,1fr);gap:16px;}
+    .card{
+      grid-column:span 6;background:rgba(22,22,29,.8);
+      border:1px solid var(--border);border-radius:14px;padding:18px;text-decoration:none;color:var(--text);
+      transition:transform .15s ease,border-color .15s ease;
+    }
+    .card:hover{transform:translateY(-2px);border-color:rgba(201,162,77,.55);}
+    .card h3{font-size:1.05rem;margin-bottom:8px;}
+    .card p{color:var(--muted);line-height:1.55;font-size:.95rem;}
+
+    footer{padding:22px;text-align:center;color:var(--muted);font-size:.85rem;border-top:1px solid #24242d;margin-top:70px;}
+    @media (max-width:900px){
+      header{padding:16px 18px} main{padding:44px 18px} .hero{padding:26px}
+      .card{grid-column:span 12} nav{gap:10px} .nav-item>a{padding:10px 6px}
+
+      /* --- Global Search (Header) --- */
+
+
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Crónicas del Mundo</h1>
+
+    <form class="searchbar" action="search.html" method="GET" role="search" title="Buscar en todo el sitio">
+      <input name="q" type="search" placeholder='Buscar… (ej: Stormveil, "Guerra de los Dragones")' autocomplete="off" />
+      <span class="k">Enter</span>
+    </form>
+  </div>
+
+  <nav>
+    <div class="nav-item"><a href="index.html">Inicio</a></div>
+
+    <div class="nav-item">
+      <a href="organizaciones.html">Organizaciones</a>
+      <div class="dropdown">
+        <a href="organizaciones.html#ordenes-militares">Órdenes Militares</a>
+        <a href="organizaciones.html#casas-nobles">Casas Nobles</a>
+        <a href="organizaciones.html#gremios">Gremios</a>
+        <a href="organizaciones.html#cultos">Otros</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="naciones.html">Naciones</a>
+      <div class="dropdown">
+        <a href="naciones.html#reinos-humanos">Reinos Mortales</a>
+        <a href="naciones.html#dominios-elficos">Puntos de Interes</a>
+        <a href="naciones.html#territorios-salvajes">Regiones</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="historia.html">Historia</a>
+      <div class="dropdown">
+        <a href="historia.html#eras">Eras</a>
+        <a href="historia.html#guerras">Guerras Importantes</a>
+        <a href="historia.html#reciente">Eventos Recientes</a>
+        <a href="historia.html#personas">Seres Relevantes</a>
+        <a href="historia.html#tradiciones">Tradiciones</a>
+      </div>
+    </div>
+
+    <div class="nav-item">
+      <a href="cosmologia.html">Cosmología</a>
+      <div class="dropdown">
+        <a href="cosmologia.html#dioses">Elegidos</a>
+        <a href="cosmologia.html#magia">Magia</a>
+      </div>
+    </div>
+
+    <div class="nav-item"><a href="mapamundi.html">Mapamundi</a></div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="inicio">
+    <h2>Bienvenidos, viajeros</h2>
+    <p>
+      Este compendio reúne conocimiento público del mundo: naciones, organizaciones, historia, cosmología y el mapamundi interactivo.
+      No incluye secretos, giros ocultos ni información reservada para el Director de Juego.
+    </p>
+
+    <div class="grid">
+      <a class="card" href="organizaciones.html"><h3>Organizaciones</h3><p>Órdenes, casas, gremios y facciones.</p></a>
+      <a class="card" href="naciones.html"><h3>Naciones</h3><p>Regiones y países: cultura, gobierno y relaciones.</p></a>
+      <a class="card" href="historia.html"><h3>Historia</h3><p>Eras, guerras y eventos recientes (conocimiento público).</p></a>
+      <a class="card" href="cosmologia.html"><h3>Cosmología</h3><p>Dioses, planos y reglas de la magia.</p></a>
+      <a class="card" href="mapamundi.html"><h3>Mapamundi</h3><p>Mapa arrastrable con puntos de interés clickeables.</p></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Archivo del mundo — Información sin spoilers
+</footer>
+
+</body>
+</html>
